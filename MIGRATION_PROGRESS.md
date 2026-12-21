@@ -29,8 +29,8 @@
 ## 待完成
 - [ ] 手动播放验证：示例默认的点播地址 `http://vfx.mtime.cn/Video/2019/03/14/mp4/190314223540373995.mp4` 服务端已失效（curl 同样返回 403），需要换一个可用地址，或者用 “RAW OR ASSETS”、直播、rtsp、ffconcat 测试 ijk、exo、media3、系统播放器
 - [ ] 可考虑把 `DataUtil.SAMPLE_URL` 换成一个可用的地址
-- [ ] README 中关于 videocache 和构建方式的说明待更新
-- [x] 已压成一次提交 4a48f2b，推送到 kotlin-migration 分支；master 回退到 5203b55（旧提交备份在本地 backup/master-before-squash）
+- [x] README 已重写（本次更新、接入、使用、混淆、ijk 格式支持），删除 README-en.md
+- [x] 已压成一次提交 4a48f2b，推送到 kotlin-migration 分支；master 回退到 5203b55
 
 ## 并行转换时约定的 API 规则（后续修编译错误时参考）
 - 公开方法保持方法形式（`getX()` / `isX()` / `setX()`），不改成属性；跨类调用用显式方法语法

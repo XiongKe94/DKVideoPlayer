@@ -20,10 +20,10 @@
     <string name="str_recycler_view">RECYCLER VIEW</string>
     <string name="str_auto_play_recycler_view">AUTO PLAY RECYCLER VIEW</string>
     <string name="str_portrait_when_fullscreen">portrait when fullscreen</string>
-    <string name="str_tiktok">Tik Tok</string>
-    <string name="str_tiktok_1">Tik Tok (RecyclerView)</string>
-    <string name="str_tiktok_2">Tik Tok (VerticalViewPager)</string>
-    <string name="str_tiktok_3">Tik Tok (ViewPager2)</string>
+    <string name="str_ttkk">ttkk</string>
+    <string name="str_ttkk_1">ttkk (RecyclerView)</string>
+    <string name="str_ttkk_2">ttkk (VerticalViewPager)</string>
+    <string name="str_ttkk_3">ttkk (ViewPager2)</string>
     <string name="str_fullscreen_directly">FULLSCREEN DIRECTLY</string>
     <string name="str_danmu">barrage</string>
     <string name="str_ad">AD</string>

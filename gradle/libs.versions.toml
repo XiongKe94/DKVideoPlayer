@@ -1,0 +1,58 @@
+[versions]
+agp = "9.1.0"
+kotlin = "2.3.21"
+
+# 工程版本 / SDK
+dkplayer = "3.3.7"
+dkplayerCode = "55"
+compileSdk = "36"
+targetSdk = "35"
+minSdk = "23"
+
+exoplayer = "2.19.1"
+media3 = "1.9.1"
+
+annotation = "1.9.1"
+coreKtx = "1.15.0"
+activityKtx = "1.9.0"
+multidex = "2.0.1"
+recyclerview = "1.3.2"
+constraintlayout = "2.1.4"
+viewpager2 = "1.0.0"
+material = "1.12.0"
+glide = "4.16.0"
+gson = "2.11.0"
+dfm = "0.9.25"
+ndkbitmap = "0.9.21"
+
+[libraries]
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
+androidx-multidex = { group = "androidx.multidex", name = "multidex", version.ref = "multidex" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+dfm = { group = "com.github.ctiao", name = "dfm", version.ref = "dfm" }
+ndkbitmap-armv7a = { group = "com.github.ctiao", name = "ndkbitmap-armv7a", version.ref = "ndkbitmap" }
+
+exoplayer-core = { group = "com.google.android.exoplayer", name = "exoplayer-core", version.ref = "exoplayer" }
+exoplayer-dash = { group = "com.google.android.exoplayer", name = "exoplayer-dash", version.ref = "exoplayer" }
+exoplayer-hls = { group = "com.google.android.exoplayer", name = "exoplayer-hls", version.ref = "exoplayer" }
+exoplayer-rtsp = { group = "com.google.android.exoplayer", name = "exoplayer-rtsp", version.ref = "exoplayer" }
+exoplayer-rtmp = { group = "com.google.android.exoplayer", name = "extension-rtmp", version.ref = "exoplayer" }
+
+media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
+media3-exoplayer-dash = { group = "androidx.media3", name = "media3-exoplayer-dash", version.ref = "media3" }
+media3-exoplayer-hls = { group = "androidx.media3", name = "media3-exoplayer-hls", version.ref = "media3" }
+media3-exoplayer-rtsp = { group = "androidx.media3", name = "media3-exoplayer-rtsp", version.ref = "media3" }
+media3-datasource-rtmp = { group = "androidx.media3", name = "media3-datasource-rtmp", version.ref = "media3" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+# AGP 9 内置 Kotlin 支持，这里只用来锁定 KGP 版本
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

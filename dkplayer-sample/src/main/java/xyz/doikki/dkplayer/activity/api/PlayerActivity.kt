@@ -41,7 +41,8 @@ class PlayerActivity : BaseActivity<VideoView>() {
 
     override fun initView() {
         super.initView()
-        mVideoView = findViewById(R.id.player)
+        val videoView = findViewById<VideoView>(R.id.player)
+        mVideoView = videoView
         intent?.let {
             val controller = StandardVideoController(this)
             //根据屏幕方向自动进入/退出全屏
@@ -98,7 +99,7 @@ class PlayerActivity : BaseActivity<VideoView>() {
             controller.addControlComponent(PlayerMonitor())
 
             //如果你不想要UI，不要设置控制器即可
-            mVideoView.setVideoController(controller)
+            videoView.setVideoController(controller)
             var url = it.getStringExtra(IntentKeys.URL)
 
             //点击文件管理器中的视频，选择DKPlayer打开，将会走以下代码
@@ -109,18 +110,18 @@ class PlayerActivity : BaseActivity<VideoView>() {
                 url = Utils.getFileFromContentUri(this, it.data)
             }
 //            val header = hashMapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.131 Safari/537.36")
-            mVideoView.setUrl(url)
+            videoView.setUrl(url)
 
             //保存播放进度
 //            mVideoView.setProgressManager(ProgressManagerImpl())
             //播放状态监听
-            mVideoView.addOnStateChangeListener(mOnStateChangeListener)
+            videoView.addOnStateChangeListener(mOnStateChangeListener)
 
             // 临时切换RenderView, 如需全局请通过VideoConfig配置，详见MyApplication
             if (intent.getBooleanExtra(IntentKeys.CUSTOM_RENDER, false)) {
 //                mVideoView.setRenderViewFactory(GLSurfaceRenderViewFactory.create())
-                mVideoView.setRenderViewFactory(object : RenderViewFactory() {
-                    override fun createRenderView(context: Context?): IRenderView {
+                videoView.setRenderViewFactory(object : RenderViewFactory() {
+                    override fun createRenderView(context: Context): IRenderView {
                         return renderView
                     }
                 })
@@ -145,15 +146,15 @@ class PlayerActivity : BaseActivity<VideoView>() {
 
             //从设置的position开始播放
 //            mVideoView.skipPositionWhenPlay(10000)
-            mVideoView.start()
+            videoView.start()
         }
 
         //播放其他视频
         val etOtherVideo = findViewById<EditText>(R.id.et_other_video)
         findViewById<View>(R.id.btn_start_play).setOnClickListener {
-            mVideoView.release()
-            mVideoView.setUrl(etOtherVideo.text.toString())
-            mVideoView.start()
+            videoView.release()
+            videoView.setUrl(etOtherVideo.text.toString())
+            videoView.start()
         }
     }
 
@@ -161,36 +162,36 @@ class PlayerActivity : BaseActivity<VideoView>() {
         object : BaseVideoView.SimpleOnStateChangeListener() {
             override fun onPlayerStateChanged(playerState: Int) {
                 when (playerState) {
-                    VideoView.PLAYER_NORMAL -> {
+                    BaseVideoView.PLAYER_NORMAL -> {
                     }
-                    VideoView.PLAYER_FULL_SCREEN -> {
+                    BaseVideoView.PLAYER_FULL_SCREEN -> {
                     }
                 }
             }
 
             override fun onPlayStateChanged(playState: Int) {
                 when (playState) {
-                    VideoView.STATE_IDLE -> {
+                    BaseVideoView.STATE_IDLE -> {
                     }
-                    VideoView.STATE_PREPARING -> {
+                    BaseVideoView.STATE_PREPARING -> {
                     }
-                    VideoView.STATE_PREPARED -> {
+                    BaseVideoView.STATE_PREPARED -> {
                     }
-                    VideoView.STATE_PLAYING -> {
+                    BaseVideoView.STATE_PLAYING -> {
                         //需在此时获取视频宽高
-                        val videoSize = mVideoView!!.videoSize
+                        val videoSize = mVideoView?.getVideoSize() ?: return
                         L.d("视频宽：" + videoSize[0])
                         L.d("视频高：" + videoSize[1])
                     }
-                    VideoView.STATE_PAUSED -> {
+                    BaseVideoView.STATE_PAUSED -> {
                     }
-                    VideoView.STATE_BUFFERING -> {
+                    BaseVideoView.STATE_BUFFERING -> {
                     }
-                    VideoView.STATE_BUFFERED -> {
+                    BaseVideoView.STATE_BUFFERED -> {
                     }
-                    VideoView.STATE_PLAYBACK_COMPLETED -> {
+                    BaseVideoView.STATE_PLAYBACK_COMPLETED -> {
                     }
-                    VideoView.STATE_ERROR -> {
+                    BaseVideoView.STATE_ERROR -> {
                     }
                 }
             }
@@ -198,27 +199,27 @@ class PlayerActivity : BaseActivity<VideoView>() {
     private var i = 0
     fun onButtonClick(view: View) {
         when (view.id) {
-            R.id.scale_default -> mVideoView!!.setScreenScaleType(VideoView.SCREEN_SCALE_DEFAULT)
-            R.id.scale_169 -> mVideoView!!.setScreenScaleType(VideoView.SCREEN_SCALE_16_9)
-            R.id.scale_43 -> mVideoView!!.setScreenScaleType(VideoView.SCREEN_SCALE_4_3)
-            R.id.scale_original -> mVideoView!!.setScreenScaleType(VideoView.SCREEN_SCALE_ORIGINAL)
-            R.id.scale_match_parent -> mVideoView!!.setScreenScaleType(VideoView.SCREEN_SCALE_MATCH_PARENT)
-            R.id.scale_center_crop -> mVideoView!!.setScreenScaleType(VideoView.SCREEN_SCALE_CENTER_CROP)
-            R.id.speed_0_5 -> mVideoView!!.speed = 0.5f
-            R.id.speed_0_75 -> mVideoView!!.speed = 0.75f
-            R.id.speed_1_0 -> mVideoView!!.speed = 1.0f
-            R.id.speed_1_5 -> mVideoView!!.speed = 1.5f
-            R.id.speed_2_0 -> mVideoView!!.speed = 2.0f
+            R.id.scale_default -> mVideoView?.setScreenScaleType(BaseVideoView.SCREEN_SCALE_DEFAULT)
+            R.id.scale_169 -> mVideoView?.setScreenScaleType(BaseVideoView.SCREEN_SCALE_16_9)
+            R.id.scale_43 -> mVideoView?.setScreenScaleType(BaseVideoView.SCREEN_SCALE_4_3)
+            R.id.scale_original -> mVideoView?.setScreenScaleType(BaseVideoView.SCREEN_SCALE_ORIGINAL)
+            R.id.scale_match_parent -> mVideoView?.setScreenScaleType(BaseVideoView.SCREEN_SCALE_MATCH_PARENT)
+            R.id.scale_center_crop -> mVideoView?.setScreenScaleType(BaseVideoView.SCREEN_SCALE_CENTER_CROP)
+            R.id.speed_0_5 -> mVideoView?.setSpeed(0.5f)
+            R.id.speed_0_75 -> mVideoView?.setSpeed(0.75f)
+            R.id.speed_1_0 -> mVideoView?.setSpeed(1.0f)
+            R.id.speed_1_5 -> mVideoView?.setSpeed(1.5f)
+            R.id.speed_2_0 -> mVideoView?.setSpeed(2.0f)
             R.id.screen_shot -> {
                 val imageView = findViewById<ImageView>(R.id.iv_screen_shot)
-                val bitmap = mVideoView!!.doScreenShot()
+                val bitmap = mVideoView?.doScreenShot()
                 imageView.setImageBitmap(bitmap)
             }
             R.id.mirror_rotate -> {
-                mVideoView!!.setMirrorRotation(i % 2 == 0)
+                mVideoView?.setMirrorRotation(i % 2 == 0)
                 i++
             }
-            R.id.btn_mute -> mVideoView!!.isMute = !mVideoView!!.isMute
+            R.id.btn_mute -> mVideoView?.let { it.setMute(!it.isMute()) }
         }
     }
 
@@ -226,8 +227,8 @@ class PlayerActivity : BaseActivity<VideoView>() {
         super.onPause()
         //如果视频还在准备就 activity 就进入了后台，建议直接将 VideoView release
         //防止进入后台后视频还在播放
-        if (mVideoView!!.currentPlayState == VideoView.STATE_PREPARING) {
-            mVideoView!!.release()
+        if (mVideoView?.getCurrentPlayState() == BaseVideoView.STATE_PREPARING) {
+            mVideoView?.release()
         }
     }
 

@@ -19,10 +19,10 @@
     <string name="str_recycler_view">RecyclerView</string>
     <string name="str_auto_play_recycler_view">自动播放的RecyclerView</string>
     <string name="str_portrait_when_fullscreen">全屏后手动横屏</string>
-    <string name="str_tiktok">抖音</string>
-    <string name="str_tiktok_1">抖音 (RecyclerView)</string>
-    <string name="str_tiktok_2">抖音 (VerticalViewPager)</string>
-    <string name="str_tiktok_3">抖音 (ViewPager2)</string>
+    <string name="str_ttkk">yydd</string>
+    <string name="str_ttkk_1">yydd (RecyclerView)</string>
+    <string name="str_ttkk_2">yydd (VerticalViewPager)</string>
+    <string name="str_ttkk_3">yydd (ViewPager2)</string>
     <string name="str_fullscreen_directly">直接进入全屏播放</string>
     <string name="str_danmu">弹幕</string>
     <string name="str_ad">广告</string>

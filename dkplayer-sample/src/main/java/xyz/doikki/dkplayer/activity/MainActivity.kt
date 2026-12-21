@@ -18,7 +18,7 @@ import xyz.doikki.dkplayer.fragment.main.PipFragment
 import xyz.doikki.dkplayer.util.PIPManager
 import xyz.doikki.dkplayer.util.Tag
 import xyz.doikki.dkplayer.util.Utils
-import xyz.doikki.dkplayer.util.cache.ProxyVideoCacheManager
+import xyz.doikki.videoplayer.media3.Media3ExoPlayerFactory
 import xyz.doikki.videoplayer.exo.ExoMediaPlayerFactory
 import xyz.doikki.videoplayer.ijk.IjkPlayerFactory
 import xyz.doikki.videoplayer.player.AndroidMediaPlayerFactory
@@ -46,6 +46,9 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
         }
         //检测当前是用的哪个播放器
         when (Utils.getCurrentPlayerFactory()) {
+            is Media3ExoPlayerFactory -> {
+                setTitle(resources.getString(R.string.app_name) + " (Media3Exo)")
+            }
             is ExoMediaPlayerFactory -> {
                 setTitle(resources.getString(R.string.app_name) + " (ExoPlayer)")
             }
@@ -53,7 +56,7 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
                 setTitle(resources.getString(R.string.app_name) + " (IjkPlayer)")
             }
             is AndroidMediaPlayerFactory -> {
-                setTitle(resources.getString(R.string.app_name) + " (MediaPlayer)")
+                setTitle(resources.getString(R.string.app_name) + " (原生MediaPlayer)")
             }
             else -> {
                 setTitle(resources.getString(R.string.app_name) + " (unknown)")
@@ -78,13 +81,9 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
                 PIPManager.getInstance().stopFloatWindow()
                 PIPManager.getInstance().reset()
             }
-            R.id.clear_cache -> if (ProxyVideoCacheManager.clearAllCache(this)) {
-                Toast.makeText(this, "清除缓存成功", Toast.LENGTH_SHORT).show()
-            }
             R.id.cpu_info -> CpuInfoActivity.start(this)
         }
-        if (itemId == R.id.ijk || itemId == R.id.exo || itemId == R.id.media) {
-            //切换播放核心，不推荐这么做，我这么写只是为了方便测试
+        if (itemId == R.id.ijk || itemId == R.id.exo || itemId == R.id.media || itemId == R.id.media3_exo) {
             val config = VideoViewManager.getConfig()
             try {
                 val mPlayerFactoryField = config.javaClass.getDeclaredField("mPlayerFactory")
@@ -101,7 +100,11 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
                     }
                     R.id.media -> {
                         playerFactory = AndroidMediaPlayerFactory.create()
-                        setTitle(resources.getString(R.string.app_name) + " (MediaPlayer)")
+                        setTitle(resources.getString(R.string.app_name) + " (原生MediaPlayer)")
+                    }
+                    R.id.media3_exo -> {
+                        playerFactory = Media3ExoPlayerFactory.create()
+                        setTitle(resources.getString(R.string.app_name) + " (Media3Exo)")
                     }
                 }
                 mPlayerFactoryField[config] = playerFactory
@@ -130,8 +133,8 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
         if (mCurrentIndex != index) {
             //切换tab，释放正在播放的播放器
             if (mCurrentIndex == 1) {
-                videoViewManager.releaseByTag(Tag.LIST)
-                videoViewManager.releaseByTag(Tag.SEAMLESS, false) //注意不能移除
+                getVideoViewManager().releaseByTag(Tag.LIST)
+                getVideoViewManager().releaseByTag(Tag.SEAMLESS, false) //注意不能移除
             }
             val transaction = supportFragmentManager.beginTransaction()
             val fragment = mFragments[index]
@@ -148,8 +151,8 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
     }
 
     override fun onBackPressed() {
-        if (videoViewManager.onBackPress(Tag.LIST)) return
-        if (videoViewManager.onBackPress(Tag.SEAMLESS)) return
+        if (getVideoViewManager().onBackPress(Tag.LIST)) return
+        if (getVideoViewManager().onBackPress(Tag.SEAMLESS)) return
         super.onBackPressed()
     }
 

@@ -15,6 +15,10 @@ import xyz.doikki.videoplayer.player.VideoView
  */
 class ADActivity : BaseActivity<VideoView>() {
 
+    companion object {
+        private const val URL_AD = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+    }
+
     private lateinit var mController: StandardVideoController
 
     override fun getLayoutResId(): Int {
@@ -69,9 +73,5 @@ class ADActivity : BaseActivity<VideoView>() {
         videoView.setUrl(DataUtil.SAMPLE_URL)
         //开始播放
         videoView.start()
-    }
-
-    companion object {
-        private const val URL_AD = "https://gslb.miaopai.com/stream/IR3oMYDhrON5huCmf7sHCfnU5YKEkgO2.mp4"
     }
 }

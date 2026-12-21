@@ -13,6 +13,11 @@ import xyz.doikki.videoplayer.player.VideoView
  */
 class ParallelPlayActivity : AppCompatActivity() {
 
+    companion object {
+        private const val VOD_URL_1 = "https://media.w3.org/2010/05/sintel/trailer.mp4"
+        private val VOD_URL_2: String = DataUtil.SAMPLE_URL
+    }
+
     private val mVideoViews: MutableList<VideoView> = ArrayList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,10 +84,5 @@ class ParallelPlayActivity : AppCompatActivity() {
                 return
         }
         super.onBackPressed()
-    }
-
-    companion object {
-        private const val VOD_URL_1 = "http://vfx.mtime.cn/Video/2019/03/18/mp4/190318231014076505.mp4"
-        private val VOD_URL_2: String = DataUtil.SAMPLE_URL
     }
 }

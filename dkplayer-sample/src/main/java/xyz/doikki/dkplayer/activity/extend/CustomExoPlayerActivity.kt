@@ -42,30 +42,31 @@ class CustomExoPlayerActivity : BaseActivity<ExoVideoView>() {
         when (view.id) {
             R.id.btn_cache -> {
                 videoView.setCacheEnabled(true)
-                videoView.setUrl("http://playertest.longtailvideo.com/adaptive/bipbop/gear4/prog_index.m3u8")
+                videoView.setUrl("https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8")
             }
             R.id.btn_concat -> {
                 //将多个视频拼接在一起播放
                 val concatenatingMediaSource = ConcatenatingMediaSource()
-                val mediaSource1 = mHelper.getMediaSource("http://vfx.mtime.cn/Video/2019/02/04/mp4/190204084208765161.mp4")
-                val mediaSource2 = mHelper.getMediaSource("http://vfx.mtime.cn/Video/2019/03/21/mp4/190321153853126488.mp4")
-                val mediaSource3 = mHelper.getMediaSource("http://vfx.mtime.cn/Video/2019/03/19/mp4/190319222227698228.mp4")
+                val mediaSource1 = mHelper.getMediaSource("https://media.w3.org/2010/05/bunny/trailer.mp4")
+                val mediaSource2 = mHelper.getMediaSource("https://vjs.zencdn.net/v/oceans.mp4")
+                val mediaSource3 = mHelper.getMediaSource("https://media.w3.org/2010/05/sintel/trailer.mp4")
                 concatenatingMediaSource.addMediaSource(mediaSource1)
                 concatenatingMediaSource.addMediaSource(mediaSource2)
                 concatenatingMediaSource.addMediaSource(mediaSource3)
                 videoView.setMediaSource(concatenatingMediaSource)
             }
             R.id.btn_clip -> {
-                val mediaSource = mHelper.getMediaSource("http://vfx.mtime.cn/Video/2019/02/04/mp4/190204084208765161.mp4")
+                val mediaSource = mHelper.getMediaSource("https://media.w3.org/2010/05/bunny/trailer.mp4")
                 //裁剪10-15秒的内容进行播放
                 val clippingMediaSource = ClippingMediaSource(mediaSource, 10_000_000L, 15_000_000L)
                 videoView.setMediaSource(clippingMediaSource)
             }
             R.id.btn_dash -> {
-                videoView.setUrl("http://www.bok.net/dash/tears_of_steel/cleartext/stream.mpd")
+                videoView.setUrl("https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd")
             }
             R.id.btn_rtsp -> {
-                videoView.setUrl("rtsp://wowzaec2demo.streamlock.net/vod/mp4:BigBuckBunny_115k.mov")
+                // 公网基本没有长期可用的公开 RTSP 源，可用 mediamtx 等工具在本地推流后替换此地址
+                videoView.setUrl("rtsp://127.0.0.1:8554/test")
             }
         }
 

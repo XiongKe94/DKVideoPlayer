@@ -44,7 +44,7 @@ class PIPActivity : BaseActivity<VideoView>() {
             mPIPManager.setActClass(PIPActivity::class.java)
             val thumb = controller.findViewById<ImageView>(R.id.thumb)
             Glide.with(this)
-                .load("http://sh.people.com.cn/NMediaFile/2016/0112/LOCAL201601121344000138197365721.jpg")
+                .load("https://picsum.photos/seed/dkplayer-pip/640/360")
                 .placeholder(android.R.color.darker_gray)
                 .into(thumb)
             videoView.setUrl(DataUtil.SAMPLE_URL)

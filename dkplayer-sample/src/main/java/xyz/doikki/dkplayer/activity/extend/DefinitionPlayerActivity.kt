@@ -37,8 +37,8 @@ class DefinitionPlayerActivity : BaseActivity<VideoView>(), DefinitionControlVie
         addControlComponents()
 
         val videos = LinkedHashMap<String, String>()
-        videos["标清"] = "http://34.92.158.191:8080/test-sd.mp4"
-        videos["高清"] = "http://34.92.158.191:8080/test-hd.mp4"
+        videos["标清"] = "https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4"
+        videos["高清"] = "https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-720p.mp4"
         mDefinitionControlView.setData(videos)
         videoView.setVideoController(mController)
         videoView.setUrl(videos["标清"]) //默认播放标清

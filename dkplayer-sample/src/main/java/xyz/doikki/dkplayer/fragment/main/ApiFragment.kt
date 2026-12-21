@@ -12,6 +12,32 @@ import xyz.doikki.videoplayer.util.L
 
 open class ApiFragment : BaseFragment(), View.OnClickListener {
 
+    companion object {
+        private const val VOD_URL = DataUtil.SAMPLE_URL
+        // 以下为其他公开测试地址，可自行切换
+        // FLV
+    //    private const val VOD_URL = "https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/flv/xgplayer-demo-720p.flv"
+        // MP4
+    //    private const val VOD_URL = "https://media.w3.org/2010/05/sintel/trailer.mp4"
+        // HLS
+    //    private const val VOD_URL = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
+    //    private const val VOD_URL = "https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/hls/xgplayer-demo.m3u8"
+    //    private const val VOD_URL = "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8"
+        // DASH
+    //    private const val VOD_URL = "https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"
+        //断线自动重连,需加上ijkhttphook:
+    //    private const val VOD_URL = "ijkhttphook:https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/flv/xgplayer-demo-720p.flv"
+
+        private const val LIVE_URL = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+    //    private const val LIVE_URL = "https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8"
+
+        //断线自动重连,需加上ijklivehook:
+    //    private const val LIVE_URL = "ijklivehook:https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+
+        // 音频
+        private const val MUSIC_URL = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    }
+
     override fun getLayoutResId(): Int {
         return R.layout.fragment_api
     }
@@ -40,33 +66,5 @@ open class ApiFragment : BaseFragment(), View.OnClickListener {
             R.id.btn_raw_assets -> startActivity(Intent(activity, PlayRawAssetsActivity::class.java))
             R.id.btn_parallel_play -> startActivity(Intent(activity, ParallelPlayActivity::class.java))
         }
-    }
-
-    companion object {
-        //    private const val VOD_URL = "http://mov.bn.netease.com/open-movie/nos/flv/2017/01/03/SC8U8K7BC_hd.flv";
-    //    private const val VOD_URL = "http://vfx.mtime.cn/Video/2019/03/18/mp4/190318231014076505.mp4"
-        private const val VOD_URL = DataUtil.SAMPLE_URL
-    //        private const val VOD_URL = "https://wolongzywcdn2.com:65/20220402/Vd6iSsrO/index.m3u8"
-    //    private const val VOD_URL = "http://youku163.zuida-bofang.com/20190113/24356_0cbc9d8f/index.m3u8"
-    //    private const val VOD_URL = "http://sohu.zuida-163sina.com/20190303/ZRkvZAiK/index.m3u8"
-    //    private const val VOD_URL = "http://vfile.hshan.com/2018/1524/9156/4430/152491564430.ssm/152491564430.m3u8"
-    //    private const val VOD_URL = "https://yydd.example.com/yydd/v1/play/?video_id=3fdb4876a7f34bad8fa957db4b5ed159&line=0&ratio=720p&media_type=4&vr_type=0"
-    //    private const val VOD_URL = "http://videofile2.cutv.com/mg/010061_t/2019/07/23/G15/G15fgfflggklinnkggoez2_cug.mp4.m3u8"
-        //断线自动重连,需加上ijkhttphook:
-    //    private const val VOD_URL = "ijkhttphook:http://mov.bn.netease.com/open-movie/nos/flv/2017/01/03/SC8U8K7BC_hd.flv"
-
-        //    private const val LIVE_URL = "rtmp://live.hkstv.hk.lxdns.com/live/hks";
-    //    private const val LIVE_URL = "http://ivi.bupt.edu.cn/hls/sztv.m3u8"
-        private const val LIVE_URL = "http://220.161.87.62:8800/hls/0/index.m3u8"
-    //    private const val LIVE_URL = "http://ivi.bupt.edu.cn/hls/cctv6.m3u8"
-    //    private const val LIVE_URL = "rtmp://media3.sinovision.net:1935/live/livestream"
-    //    private const val LIVE_URL = "http://media3.sinovision.net:1935/live/livestream/playlist.m3u8"
-    //    private const val LIVE_URL = "http://223.110.241.204:6610/cntv/live1/HD-2500k-1080P-shenzhenstv/HD-2500k-1080P-shenzhenstv"
-
-        //断线自动重连,需加上ijklivehook:
-    //    private const val LIVE_URL = "ijklivehook:rtmp://live.hkstv.hk.lxdns.com/live/hks"
-
-        // 音频
-        private const val MUSIC_URL = "https://music.163.com/song/media/outer/url?id=516497142.mp3"
     }
 }

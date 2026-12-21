@@ -234,7 +234,7 @@ class PlayerActivity : BaseActivity<VideoView>() {
 
     companion object {
         private const val THUMB =
-            "https://cms-bucket.nosdn.127.net/eb411c2810f04ffa8aaafc42052b233820180418095416.jpeg"
+            "https://picsum.photos/seed/dkplayer-thumb/640/360"
 
         @JvmStatic
         fun start(context: Context, url: String, title: String, isLive: Boolean, customRender: Boolean = false) {

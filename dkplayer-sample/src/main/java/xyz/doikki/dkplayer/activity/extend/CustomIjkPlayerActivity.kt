@@ -91,8 +91,9 @@ class CustomIjkPlayerActivity : BaseActivity<IjkVideoView>(), View.OnClickListen
 //                mVideoView.addFormatOption("flush_packets", 1L);
 //                mVideoView.addPlayerOption("packet-buffering", 0L);
 //                mVideoView.addPlayerOption("framedrop", 1L);
-//                String rtspUrl = "rtsp://192.168.31.246:8554/test";
-                val rtspUrl = "rtsp://wowzaec2demo.streamlock.net/vod/mp4:BigBuckBunny_115k.mov"
+//                String rtspUrl = "rtsp://192.168.31.246:8554/test"; // 局域网地址示例
+                // 公网基本没有长期可用的公开 RTSP 源，可用 mediamtx 等工具在本地推流后替换此地址
+                val rtspUrl = "rtsp://127.0.0.1:8554/test"
                 videoView.setUrl(rtspUrl)
             }
         }
@@ -106,9 +107,9 @@ class CustomIjkPlayerActivity : BaseActivity<IjkVideoView>(), View.OnClickListen
 
     private fun getConcatData(): List<ConcatMedia> {
         val medias: MutableList<ConcatMedia> = ArrayList()
-        medias.add(ConcatMedia("http://vfx.mtime.cn/Video/2019/02/04/mp4/190204084208765161.mp4", 31))
-        medias.add(ConcatMedia("http://vfx.mtime.cn/Video/2019/03/21/mp4/190321153853126488.mp4", 100))
-        medias.add(ConcatMedia("http://vfx.mtime.cn/Video/2019/03/19/mp4/190319222227698228.mp4", 60))
+        medias.add(ConcatMedia("https://media.w3.org/2010/05/bunny/trailer.mp4", 33))
+        medias.add(ConcatMedia("https://vjs.zencdn.net/v/oceans.mp4", 46))
+        medias.add(ConcatMedia("https://media.w3.org/2010/05/sintel/trailer.mp4", 52))
         return medias
     }
 }

@@ -1,3 +1,4 @@
+package xyz.doikki.videoplayer.media3
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -22,7 +23,6 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import xyz.doikki.videoplayer.media3.CacheConfig
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -48,7 +48,13 @@ class Media3ExoSourceHelperImpl(private val appContext: Context) {
     private var httpDataSourceFactory: DefaultHttpDataSource.Factory? = null
     private val caches = ConcurrentHashMap<String, Cache>()
 
-    fun getMediaSource(uri: String, headers: Map<String, String>?, isCache: Boolean, cacheConfig: CacheConfig? = null): MediaSource {
+    @JvmOverloads
+    fun getMediaSource(
+        uri: String,
+        headers: Map<String, String>? = null,
+        isCache: Boolean = false,
+        cacheConfig: CacheConfig? = null
+    ): MediaSource {
         val contentUri = Uri.parse(uri)
         when (contentUri.scheme) {
             "rtmp" -> {

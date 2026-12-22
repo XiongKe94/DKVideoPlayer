@@ -2,13 +2,10 @@ package xyz.doikki.dkplayer.activity.api
 
 import android.content.res.AssetFileDescriptor
 import android.view.View
-import com.google.android.exoplayer2.upstream.DataSpec
-import com.google.android.exoplayer2.upstream.RawResourceDataSource
 import xyz.doikki.dkplayer.R
 import xyz.doikki.dkplayer.activity.BaseActivity
 import xyz.doikki.dkplayer.util.Utils
 import xyz.doikki.videocontroller.StandardVideoController
-import xyz.doikki.videoplayer.exo.ExoMediaPlayerFactory
 import xyz.doikki.videoplayer.media3.Media3ExoPlayerFactory
 import xyz.doikki.videoplayer.player.VideoView
 import java.io.IOException
@@ -41,21 +38,9 @@ class PlayRawAssetsActivity : BaseActivity<VideoView>() {
         val playerFactory: Any? = Utils.getCurrentPlayerFactoryInVideoView(videoView)
 
         when (view.id) {
-            R.id.btn_raw -> if (playerFactory is ExoMediaPlayerFactory || playerFactory is Media3ExoPlayerFactory) {
-                val dataSpec = DataSpec(RawResourceDataSource.buildRawResourceUri(R.raw.movie))
-                val rawResourceDataSource = RawResourceDataSource(this)
-                try {
-                    rawResourceDataSource.open(dataSpec)
-                } catch (e: RawResourceDataSource.RawResourceDataSourceException) {
-                    e.printStackTrace()
-                }
-                val url = rawResourceDataSource.uri.toString()
-                videoView.setUrl(url)
-            } else {
-                val url = "android.resource://" + packageName + "/" + R.raw.movie
-                videoView.setUrl(url)
-            }
-            R.id.btn_assets -> if (playerFactory is ExoMediaPlayerFactory || playerFactory is Media3ExoPlayerFactory) {
+            // Media3、ijk、系统播放器都支持 android.resource 协议
+            R.id.btn_raw -> videoView.setUrl("android.resource://" + packageName + "/" + R.raw.movie)
+            R.id.btn_assets -> if (playerFactory is Media3ExoPlayerFactory) {
                 videoView.setUrl("file:///android_asset/" + "test.mp4")
             } else {
                 val am = resources.assets

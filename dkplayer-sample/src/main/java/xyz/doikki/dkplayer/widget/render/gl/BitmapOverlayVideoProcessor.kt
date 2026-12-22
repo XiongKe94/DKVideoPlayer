@@ -24,9 +24,8 @@ import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import android.opengl.GLES20
 import android.opengl.GLUtils
-import com.google.android.exoplayer2.util.Assertions.checkNotNull
-import com.google.android.exoplayer2.util.GlProgram
-import com.google.android.exoplayer2.util.GlUtil
+import androidx.media3.common.util.GlProgram
+import androidx.media3.common.util.GlUtil
 import java.io.IOException
 import javax.microedition.khronos.opengles.GL10
 
@@ -35,6 +34,11 @@ import javax.microedition.khronos.opengles.GL10
  * bitmap is drawn using an Android [Canvas].
  */
 /* package */ internal class BitmapOverlayVideoProcessor(context: Context) : GLSurfaceRenderView.VideoProcessor {
+
+    companion object {
+        private const val OVERLAY_WIDTH = 512
+        private const val OVERLAY_HEIGHT = 256
+    }
 
     private val context: Context = context.applicationContext
     private val paint: Paint = Paint()
@@ -149,10 +153,5 @@ import javax.microedition.khronos.opengles.GL10
                 // ignore on release
             }
         }
-    }
-
-    companion object {
-        private const val OVERLAY_WIDTH = 512
-        private const val OVERLAY_HEIGHT = 256
     }
 }

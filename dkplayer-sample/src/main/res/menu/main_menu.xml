@@ -9,8 +9,6 @@
         <menu>
             <item android:id="@+id/ijk"
                 android:title="IjkPlayer"/>
-            <item android:id="@+id/exo"
-                android:title="ExoPlayer"/>
             <item android:id="@+id/media"
                 android:title="原生MediaPlayer"/>
             <item android:id="@+id/media3_exo"

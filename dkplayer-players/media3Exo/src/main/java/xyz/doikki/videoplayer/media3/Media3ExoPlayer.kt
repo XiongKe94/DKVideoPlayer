@@ -1,6 +1,5 @@
 package xyz.doikki.videoplayer.media3
 
-import Media3ExoSourceHelperImpl
 import android.content.Context
 import android.content.res.AssetFileDescriptor
 import android.view.Surface
@@ -19,7 +18,6 @@ import androidx.media3.exoplayer.analytics.DefaultAnalyticsCollector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
-import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.trackselection.TrackSelector
 import androidx.media3.exoplayer.util.EventLogger
 import xyz.doikki.videoplayer.player.AbstractPlayer
@@ -29,13 +27,15 @@ import xyz.doikki.videoplayer.player.VideoViewManager
  * 基于 AndroidX Media3 ExoPlayer 的播放器实现。
  */
 @UnstableApi
-class Media3ExoPlayer(context: Context, private val cacheConfig: CacheConfig? = null) : AbstractPlayer(), Player.Listener {
+open class Media3ExoPlayer @JvmOverloads constructor(
+    context: Context,
+    private val cacheConfig: CacheConfig? = null
+) : AbstractPlayer(), Player.Listener {
 
     protected val appContext: Context = context.applicationContext
     protected var mediaSourceHelper: Media3ExoSourceHelperImpl = Media3ExoSourceHelper.getInstance(context)
     protected var internalPlayer: ExoPlayer? = null
     var mediaSource: MediaSource? = null
-        protected set
 
     private var speedPlaybackParameters: PlaybackParameters? = null
     private var isPreparing: Boolean = false
@@ -56,23 +56,23 @@ class Media3ExoPlayer(context: Context, private val cacheConfig: CacheConfig? = 
             .setAnalyticsCollector(DefaultAnalyticsCollector(Clock.DEFAULT))
             .build()
             .also { player ->
-                if (VideoViewManager.getConfig().mIsEnableLog && tSelector is MappingTrackSelector) {
-                    player.addAnalyticsListener(EventLogger(tSelector, "Media3"))
+                if (VideoViewManager.getConfig().mIsEnableLog) {
+                    player.addAnalyticsListener(EventLogger("Media3"))
                 }
                 player.addListener(this)
             }
         setOptions()
     }
 
-    fun setTrackSelector(selector: TrackSelector?) {
+    open fun setTrackSelector(selector: TrackSelector?) {
         trackSelector = selector
     }
 
-    fun setRenderersFactory(factory: RenderersFactory?) {
+    open fun setRenderersFactory(factory: RenderersFactory?) {
         renderersFactory = factory
     }
 
-    fun setLoadControl(control: LoadControl?) {
+    open fun setLoadControl(control: LoadControl?) {
         loadControl = control
     }
 

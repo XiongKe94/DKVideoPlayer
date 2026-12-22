@@ -5,7 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import xyz.doikki.videoplayer.player.PlayerFactory
 
-class Media3ExoPlayerFactory : PlayerFactory<Media3ExoPlayer>() {
+open class Media3ExoPlayerFactory : PlayerFactory<Media3ExoPlayer>() {
 
     var cacheConfig: CacheConfig? = null
         private set
@@ -15,7 +15,7 @@ class Media3ExoPlayerFactory : PlayerFactory<Media3ExoPlayer>() {
         return Media3ExoPlayer(context, cacheConfig)
     }
 
-    fun setCacheConfig(config: CacheConfig?): Media3ExoPlayerFactory {
+    open fun setCacheConfig(config: CacheConfig?): Media3ExoPlayerFactory {
         cacheConfig = config
         return this
     }

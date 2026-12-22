@@ -49,3 +49,11 @@
   - PCM/WAV、Ogg/Vorbis
   - 字幕解码（SRT/ASS/WebVTT）
   - `subfile` 协议（ffconcat 演示的白名单里有它，旧版同样没有）
+
+## Exo 统一为 Media3（2026-12-22）
+- [x] 删除 `dkplayer-players/exo` 模块（ExoPlayer 2.19.1）及 `libs.versions.toml` 里的 `exoplayer-*` 依赖
+- [x] Media3 从 1.9.1 升到 1.11.2
+- [x] `media3Exo` 模块：`Media3ExoPlayer` / `Media3ExoPlayerFactory` 改为 `open`，`mediaSource` 可由子类设置；`Media3ExoSourceHelper.kt` 补上缺失的 `package xyz.doikki.videoplayer.media3`；`getMediaSource` 的 headers / isCache 加默认值
+- [x] 示例迁移：`ExoVideoView`、`CustomExoMediaPlayer`、`CustomExoPlayerActivity`（`ConcatenatingMediaSource` → `ConcatenatingMediaSource2`，`ClippingMediaSource` 改用 Builder）、`PlayRawAssetsActivity`、GL 渲染（`GlUtil` / `GlProgram` 改用 `androidx.media3.common.util`）；菜单去掉 “ExoPlayer” 选项
+- [x] `./gradlew assembleDebug assembleRelease --rerun-tasks` 通过
+- [ ] 真机验证：自定义 Exo 页面的拼接 / 裁剪 / 缓存、raw / assets 播放、GL 水印渲染

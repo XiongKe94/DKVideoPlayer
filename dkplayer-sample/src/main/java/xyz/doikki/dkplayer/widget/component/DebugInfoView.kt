@@ -13,7 +13,6 @@ import androidx.core.content.ContextCompat
 import xyz.doikki.dkplayer.util.Utils
 import xyz.doikki.videoplayer.controller.ControlWrapper
 import xyz.doikki.videoplayer.controller.IControlComponent
-import xyz.doikki.videoplayer.exo.ExoMediaPlayerFactory
 import xyz.doikki.videoplayer.ijk.IjkPlayerFactory
 import xyz.doikki.videoplayer.media3.Media3ExoPlayerFactory
 import xyz.doikki.videoplayer.player.AndroidMediaPlayerFactory
@@ -72,8 +71,6 @@ open class DebugInfoView @JvmOverloads constructor(
             if (controlWrapper != null) Utils.getCurrentPlayerFactoryInVideoView(controlWrapper) else null
         player = if (playerFactory is Media3ExoPlayerFactory) {
             "Media3Exo"
-        } else if (playerFactory is ExoMediaPlayerFactory) {
-            "ExoPlayer"
         } else if (playerFactory is IjkPlayerFactory) {
             "IjkPlayer"
         } else if (playerFactory is AndroidMediaPlayerFactory) {

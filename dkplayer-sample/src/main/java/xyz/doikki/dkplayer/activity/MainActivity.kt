@@ -19,7 +19,6 @@ import xyz.doikki.dkplayer.util.PIPManager
 import xyz.doikki.dkplayer.util.Tag
 import xyz.doikki.dkplayer.util.Utils
 import xyz.doikki.videoplayer.media3.Media3ExoPlayerFactory
-import xyz.doikki.videoplayer.exo.ExoMediaPlayerFactory
 import xyz.doikki.videoplayer.ijk.IjkPlayerFactory
 import xyz.doikki.videoplayer.player.AndroidMediaPlayerFactory
 import xyz.doikki.videoplayer.player.PlayerFactory
@@ -28,6 +27,11 @@ import xyz.doikki.videoplayer.player.VideoViewManager
 import java.io.*
 
 class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelectedListener {
+
+    companion object {
+        @JvmField
+        var mCurrentIndex = 0
+    }
 
     private val mFragments: MutableList<Fragment> = ArrayList()
     override fun getLayoutResId(): Int {
@@ -48,9 +52,6 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
         when (Utils.getCurrentPlayerFactory()) {
             is Media3ExoPlayerFactory -> {
                 setTitle(resources.getString(R.string.app_name) + " (Media3Exo)")
-            }
-            is ExoMediaPlayerFactory -> {
-                setTitle(resources.getString(R.string.app_name) + " (ExoPlayer)")
             }
             is IjkPlayerFactory -> {
                 setTitle(resources.getString(R.string.app_name) + " (IjkPlayer)")
@@ -83,7 +84,7 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
             }
             R.id.cpu_info -> CpuInfoActivity.start(this)
         }
-        if (itemId == R.id.ijk || itemId == R.id.exo || itemId == R.id.media || itemId == R.id.media3_exo) {
+        if (itemId == R.id.ijk || itemId == R.id.media || itemId == R.id.media3_exo) {
             val config = VideoViewManager.getConfig()
             try {
                 val mPlayerFactoryField = config.javaClass.getDeclaredField("mPlayerFactory")
@@ -93,10 +94,6 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
                     R.id.ijk -> {
                         playerFactory = IjkPlayerFactory.create()
                         setTitle(resources.getString(R.string.app_name) + " (IjkPlayer)")
-                    }
-                    R.id.exo -> {
-                        playerFactory = ExoMediaPlayerFactory.create()
-                        setTitle(resources.getString(R.string.app_name) + " (ExoPlayer)")
                     }
                     R.id.media -> {
                         playerFactory = AndroidMediaPlayerFactory.create()
@@ -158,11 +155,6 @@ class MainActivity : BaseActivity<VideoView>(), NavigationBarView.OnItemSelected
 
     @SuppressLint("MissingSuperCall")
     override fun onSaveInstanceState(outState: Bundle) {
-    }
-
-    companion object {
-        @JvmField
-        var mCurrentIndex = 0
     }
 
     private fun copyAssetsFile(): Boolean {

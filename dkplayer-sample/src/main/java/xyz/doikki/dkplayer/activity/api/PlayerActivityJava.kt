@@ -31,6 +31,20 @@ import xyz.doikki.videoplayer.util.L
  */
 class PlayerActivityJava : BaseActivity<VideoView>() {
 
+    companion object {
+        private const val THUMB =
+            "https://picsum.photos/seed/dkplayer-thumb/640/360"
+
+        @JvmStatic
+        fun start(context: Context, url: String?, title: String?, isLive: Boolean) {
+            val intent = Intent(context, PlayerActivityJava::class.java)
+            intent.putExtra(IntentKeys.URL, url)
+            intent.putExtra(IntentKeys.IS_LIVE, isLive)
+            intent.putExtra(IntentKeys.TITLE, title)
+            context.startActivity(intent)
+        }
+    }
+
     override fun getLayoutResId(): Int {
         return R.layout.activity_player
     }
@@ -123,8 +137,8 @@ class PlayerActivityJava : BaseActivity<VideoView>() {
             //临时切换播放核心，如需全局请通过VideoConfig配置，详见MyApplication
             //使用IjkPlayer解码
 //            mVideoView.setPlayerFactory(IjkPlayerFactory.create());
-            //使用ExoPlayer解码
-//            mVideoView.setPlayerFactory(ExoMediaPlayerFactory.create());
+            //使用 Media3 ExoPlayer 解码
+//            mVideoView.setPlayerFactory(Media3ExoPlayerFactory.create());
             //使用MediaPlayer解码
 //            mVideoView.setPlayerFactory(AndroidMediaPlayerFactory.create());
 
@@ -225,20 +239,6 @@ class PlayerActivityJava : BaseActivity<VideoView>() {
         //防止进入后台后视频还在播放
         if (mVideoView?.getCurrentPlayState() == BaseVideoView.STATE_PREPARING) {
             mVideoView?.release()
-        }
-    }
-
-    companion object {
-        private const val THUMB =
-            "https://picsum.photos/seed/dkplayer-thumb/640/360"
-
-        @JvmStatic
-        fun start(context: Context, url: String?, title: String?, isLive: Boolean) {
-            val intent = Intent(context, PlayerActivityJava::class.java)
-            intent.putExtra(IntentKeys.URL, url)
-            intent.putExtra(IntentKeys.IS_LIVE, isLive)
-            intent.putExtra(IntentKeys.TITLE, title)
-            context.startActivity(intent)
         }
     }
 }

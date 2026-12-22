@@ -1,6 +1,6 @@
 # DKVideoPlayer
 
-Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikki/DKVideoPlayer) 重构：全部代码改为 Kotlin，构建升级到 Gradle 9 / AGP 9，ijk 换成自编译的新版本，并新增 Media3 播放器。
+Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikki/DKVideoPlayer) 重构：全部代码改为 Kotlin，构建升级到 Gradle 9 / AGP 9，ijk 换成自编译的新版本，Exo 播放器统一为 Media3。
 
 ## 本次更新
 
@@ -8,8 +8,8 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 - **构建升级**：Gradle 9.3.1、AGP 9.1.0（内置 Kotlin 支持）、Kotlin 2.3.21，脚本全部改为 KTS，依赖版本统一放在 `gradle/libs.versions.toml`；删除 `constants.gradle` 和所有 Groovy 脚本
 - **SDK 版本**：compileSdk 36、targetSdk 35、minSdk 23，Java 17
 - **ijk 更新**：Java 层换成新版 ijkplayer 的 Kotlin 代码，so 换成重新编译的版本（`ff4.0--ijk0.8.8`，`arm64-v8a` + `x86_64`）；库里自带混淆规则（`consumer-rules.pro`）
-- **新增 Media3 播放器**：`dkplayer-players/media3Exo`（Media3 1.9.1），示例默认使用它；旧的 `exo` 模块（ExoPlayer 2.19.1）保留
-- **移除 videocache**：删除 `dkplayer-videocache` 模块，边下边播改用 Exo / Media3 内置缓存（`CacheConfig`）
+- **Exo 统一为 Media3**：`dkplayer-players/media3Exo`（`androidx.media3` 1.11.2），示例默认使用它；旧的 `exo` 模块（ExoPlayer 2.19.1，官方已停更）已删除，原来用 `ExoMediaPlayerFactory` 的地方改用 `Media3ExoPlayerFactory`
+- **移除 videocache**：删除 `dkplayer-videocache` 模块，边下边播改用 Media3 内置缓存（`CacheConfig`）
 - **发布脚本**：`gradle/publish.gradle.kts` 替代原来的 `publish.gradle`，签名和 Sonatype 账号从 `local.properties` 读取
 
 ## 模块
@@ -19,7 +19,6 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 | `dkplayer-java` | 核心：`VideoView`、控制器基类、渲染 View、系统 MediaPlayer |
 | `dkplayer-ui` | 默认 UI：`StandardVideoController` 及各控制组件 |
 | `dkplayer-players:media3Exo` | Media3 ExoPlayer 播放器（推荐） |
-| `dkplayer-players:exo` | ExoPlayer 2.x 播放器 |
 | `dkplayer-players:ijk` | ijkplayer 播放器（软解，含 so） |
 | `dkplayer-sample` | 示例工程 |
 
@@ -32,7 +31,6 @@ dependencies {
     implementation(project(":dkplayer-java"))
     implementation(project(":dkplayer-ui"))                 // 可选，默认 UI
     implementation(project(":dkplayer-players:media3Exo"))  // 按需选择播放器
-    // implementation(project(":dkplayer-players:exo"))
     // implementation(project(":dkplayer-players:ijk"))
 }
 ```
@@ -57,7 +55,6 @@ VideoViewManager.setConfig(
                 )
         )
         // .setPlayerFactory(IjkPlayerFactory.create())          // ijk 软解
-        // .setPlayerFactory(ExoMediaPlayerFactory.create())     // ExoPlayer 2.x
         // .setPlayerFactory(AndroidMediaPlayerFactory.create()) // 系统播放器，不推荐
         // .setEnableOrientation(true)   // 根据重力感应自动横竖屏，默认 false
         // .setEnableAudioFocus(false)   // 音频焦点，默认 true
@@ -99,7 +96,7 @@ override fun onBackPressed() { if (!videoView.onBackPressed()) super.onBackPress
 
 ## 混淆
 
-`ijk` 模块已通过 `consumerProguardFiles` 自带规则，接入后会自动生效。Media3 和 ExoPlayer 本身也自带规则。
+`ijk` 模块已通过 `consumerProguardFiles` 自带规则，接入后会自动生效。Media3 本身也自带规则。
 
 播放器内部会通过反射读取 `DefaultHttpDataSource.Factory` 的 `userAgent` 字段，ijk 有 JNI 回调，因此开启混淆时建议在 app 的 `proguard-rules.pro` 中加入以下规则：
 
@@ -116,9 +113,6 @@ override fun onBackPressed() { if (!videoView.onBackPressed()) super.onBackPress
 -keep class androidx.media3.** { *; }
 -dontwarn androidx.media3.**
 
-# ExoPlayer 2.x（使用 exo 时）
--keep class com.google.android.exoplayer2.** { *; }
--dontwarn com.google.android.exoplayer2.**
 ```
 
 示例工程的 release 包开启了 `isMinifyEnabled` 和 `isShrinkResources`，已验证混淆后 ijk 相关类仍被保留、so 可以正常加载。
@@ -131,7 +125,7 @@ override fun onBackPressed() { if (!videoView.onBackPressed()) super.onBackPress
 - **不支持**：DASH（.mpd）；AC3/EAC3/DTS 音频；MPEG-2、MJPEG、WMV/VC-1；PCM/WAV、Ogg/Vorbis；字幕解码（SRT/ASS/WebVTT）；`subfile` 协议
 - **ABI**：只提供 `arm64-v8a` 和 `x86_64`，不再包含 32 位 so
 
-需要上述格式时，请改用 Media3 / Exo 播放器（硬解，支持范围取决于设备），或者自行编译 ijk 的 so。
+需要上述格式时，请改用 Media3 播放器（硬解，支持范围取决于设备），或者自行编译 ijk 的 so。
 
 ## 构建
 

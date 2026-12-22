@@ -78,6 +78,5 @@ dependencies {
     implementation(project(":dkplayer-java"))
     implementation(project(":dkplayer-ui"))
     implementation(project(":dkplayer-players:ijk"))
-    implementation(project(":dkplayer-players:exo"))
     implementation(project(":dkplayer-players:media3Exo"))
 }

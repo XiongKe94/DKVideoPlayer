@@ -2,16 +2,20 @@ package xyz.doikki.dkplayer.widget.videoview
 
 import android.content.Context
 import android.util.AttributeSet
-import com.google.android.exoplayer2.LoadControl
-import com.google.android.exoplayer2.RenderersFactory
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.trackselection.TrackSelector
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.LoadControl
+import androidx.media3.exoplayer.RenderersFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.trackselection.TrackSelector
 import xyz.doikki.dkplayer.widget.player.CustomExoMediaPlayer
-import xyz.doikki.videoplayer.exo.CacheConfig
-import xyz.doikki.videoplayer.exo.ExoMediaSourceHelper
+import xyz.doikki.videoplayer.media3.CacheConfig
+import xyz.doikki.videoplayer.media3.Media3ExoSourceHelper
+import xyz.doikki.videoplayer.media3.Media3ExoSourceHelperImpl
 import xyz.doikki.videoplayer.player.BaseVideoView
 import xyz.doikki.videoplayer.player.PlayerFactory
 
+@OptIn(UnstableApi::class)
 open class ExoVideoView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -26,7 +30,7 @@ open class ExoVideoView @JvmOverloads constructor(
     private var mRenderersFactory: RenderersFactory? = null
     private var mTrackSelector: TrackSelector? = null
 
-    private val mHelper: ExoMediaSourceHelper
+    private val mHelper: Media3ExoSourceHelperImpl
 
     init {
         //由于传递了泛型，必须将CustomExoMediaPlayer设置进来，否者报错
@@ -35,7 +39,7 @@ open class ExoVideoView @JvmOverloads constructor(
                 return CustomExoMediaPlayer(context)
             }
         })
-        mHelper = ExoMediaSourceHelper.getInstance(getContext())
+        mHelper = Media3ExoSourceHelper.getInstance(getContext())
     }
 
     override fun setInitOptions() {
@@ -55,7 +59,7 @@ open class ExoVideoView @JvmOverloads constructor(
     }
 
     /**
-     * 设置ExoPlayer的MediaSource
+     * 设置 Media3 ExoPlayer 的 MediaSource
      */
     fun setMediaSource(mediaSource: MediaSource?) {
         mMediaSource = mediaSource

@@ -25,7 +25,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.Surface
 import android.view.View
-import com.google.android.exoplayer2.util.GlUtil
+import androidx.media3.common.util.GlUtil
 import xyz.doikki.videoplayer.player.AbstractPlayer
 import xyz.doikki.videoplayer.render.IRenderView
 import xyz.doikki.videoplayer.render.MeasureHelper
@@ -43,13 +43,22 @@ import javax.microedition.khronos.opengles.GL10
  *
  * This view must be created programmatically, as it is necessary to specify whether a context
  * supporting protected content should be created at construction time.
- * 参考：https://github.com/google/ExoPlayer/tree/release-v2/demos/gl
+ * 参考：https://github.com/androidx/media/tree/release/demos/gl
  * 请尽量理解此demo的含义，关键代码在 [VideoRenderer] 的 onDrawFrame 方法，有问题问Google，不要来找我
  * OpenGL相关资料：
  * https://developer.android.com/guide/topics/graphics/opengl?hl=zh-cn
  * https://github.com/google/grafika
  */
 class GLSurfaceRenderView(context: Context) : GLSurfaceView(context), IRenderView {
+
+    companion object {
+        private const val EGL_PROTECTED_CONTENT_EXT = 0x32C0
+
+        private fun releaseSurface(oldSurfaceTexture: SurfaceTexture?, oldSurface: Surface?) {
+            oldSurfaceTexture?.release()
+            oldSurface?.release()
+        }
+    }
 
     private val mMeasureHelper = MeasureHelper()
 
@@ -260,15 +269,6 @@ class GLSurfaceRenderView(context: Context) : GLSurfaceView(context), IRenderVie
             }
 
             processor.draw(texture, transformMatrix)
-        }
-    }
-
-    companion object {
-        private const val EGL_PROTECTED_CONTENT_EXT = 0x32C0
-
-        private fun releaseSurface(oldSurfaceTexture: SurfaceTexture?, oldSurface: Surface?) {
-            oldSurfaceTexture?.release()
-            oldSurface?.release()
         }
     }
 }

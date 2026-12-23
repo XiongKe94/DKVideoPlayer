@@ -94,7 +94,17 @@ class Media3ExoSourceHelperImpl(private val appContext: Context) {
         }
     }
 
-    private fun cacheDataSourceFactory(cacheConfig: CacheConfig?): DataSource.Factory {
+    /**
+     * 创建一个读写播放缓存的数据源，给 [Media3VideoPreloader] 预缓存用。
+     * 它和播放时用的是同一个缓存目录、同一套缓存 key，所以预缓存的数据播放时能直接命中。
+     */
+    fun createCacheDataSource(headers: Map<String, String>?, cacheConfig: CacheConfig?): CacheDataSource {
+        val factory = cacheDataSourceFactory(cacheConfig)
+        httpDataSourceFactory?.let { setHeaders(headers, it) }
+        return factory.createDataSource()
+    }
+
+    private fun cacheDataSourceFactory(cacheConfig: CacheConfig?): CacheDataSource.Factory {
         val cache = getOrCreateCache(cacheConfig)
         val factory = CacheDataSource.Factory()
             .setCache(cache)

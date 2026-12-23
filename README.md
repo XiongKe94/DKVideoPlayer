@@ -9,6 +9,7 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 - **SDK 版本**：compileSdk 36、targetSdk 35、minSdk 23，Java 17
 - **ijk 更新**：Java 层换成新版 ijkplayer 的 Kotlin 代码，so 换成重新编译的版本（`ff4.0--ijk0.8.8`，`arm64-v8a` + `x86_64`）；库里自带混淆规则（`consumer-rules.pro`）
 - **Exo 统一为 Media3**：`dkplayer-players/media3Exo`（`androidx.media3` 1.11.2），示例默认使用它；旧的 `exo` 模块（ExoPlayer 2.19.1，官方已停更）已删除，原来用 `ExoMediaPlayerFactory` 的地方改用 `Media3ExoPlayerFactory`
+- **新增 Compose 封装**：`dkplayer-compose` 模块，用 `DKPlayerState` + `VideoSurface` 的方式在 Jetpack Compose 里使用任意内核（ijk / Media3 / 系统播放器）；示例新增一套 Compose demo
 - **移除 videocache**：删除 `dkplayer-videocache` 模块，边下边播改用 Media3 内置缓存（`CacheConfig`）
 - **发布脚本**：`gradle/publish.gradle.kts` 替代原来的 `publish.gradle`，签名和 Sonatype 账号从 `local.properties` 读取
 
@@ -18,6 +19,7 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 |---|---|
 | `dkplayer-java` | 核心：`VideoView`、控制器基类、渲染 View、系统 MediaPlayer |
 | `dkplayer-ui` | 默认 UI：`StandardVideoController` 及各控制组件 |
+| `dkplayer-compose` | Jetpack Compose 封装：`DKPlayerState`、`VideoSurface`、`DKVideoPlayer` |
 | `dkplayer-players:media3Exo` | Media3 ExoPlayer 播放器（推荐） |
 | `dkplayer-players:ijk` | ijkplayer 播放器（软解，含 so） |
 | `dkplayer-sample` | 示例工程 |
@@ -29,7 +31,8 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 ```kotlin
 dependencies {
     implementation(project(":dkplayer-java"))
-    implementation(project(":dkplayer-ui"))                 // 可选，默认 UI
+    implementation(project(":dkplayer-ui"))                 // 可选，默认 UI（View）
+    // implementation(project(":dkplayer-compose"))         // 可选，Compose 封装，不需要 dkplayer-ui
     implementation(project(":dkplayer-players:media3Exo"))  // 按需选择播放器
     // implementation(project(":dkplayer-players:ijk"))
 }
@@ -93,6 +96,63 @@ override fun onBackPressed() { if (!videoView.onBackPressed()) super.onBackPress
 ```
 
 更多用法（列表播放、小窗、弹幕、广告、滤镜等）见 [dkplayer-sample](dkplayer-sample)。
+
+## 在 Compose 中使用
+
+依赖 `dkplayer-compose` 和需要的内核模块。播放器分成两部分：`DKPlayerState` 持有播放器和状态，`VideoSurface` 只负责出画面；`DKVideoPlayer` 是带默认控制层的成品。
+
+```kotlin
+@Composable
+fun PlayerScreen(url: String) {
+    // 内核通过工厂注入，不传则用 VideoViewManager 的全局配置；离开页面自动释放，切后台自动暂停
+    val player = rememberDKPlayerState(playerFactory = remember { IjkPlayerFactory.create() })
+    var isFullscreen by remember { mutableStateOf(false) }
+
+    LaunchedEffect(url) { player.play(url) }
+
+    // 全屏：横屏 + 隐藏系统栏 + 返回键退出
+    FullscreenEffect(isFullscreen = isFullscreen, onExitFullscreen = { isFullscreen = false })
+
+    DKVideoPlayer(
+        state = player,
+        modifier = if (isFullscreen) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+        title = "标题",
+        isFullscreen = isFullscreen,
+        onFullscreenChange = { isFullscreen = it }
+    )
+}
+```
+
+- **读状态**：`player.playState`、`isBuffering`、`currentPosition`、`duration`、`videoSize` 都是 Compose state，直接读就会自动重组
+- **封面**：想在出画面之前一直盖着封面，判断 `player.isVideoRendered`（第一帧真正画出来才为 true），不要用 `playState == Playing`，否则封面撤掉后会黑几帧
+- **控制**：`play(url)`、`start()`、`pause()`、`togglePlay()`、`seekTo()`、`replay()`、`release()`；`isMuted`、`isLooping`、`speed` 直接赋值
+- **手势**：默认控制层支持横向滑动快进 / 快退、左半边上下滑调亮度、右半边上下滑调音量；默认只在全屏时启用，页面不滚动时可以给 `DKVideoPlayer` 传 `gesturesEnabled = true` 让非全屏也生效
+- **自定义 UI**：给 `DKVideoPlayer` 传 `controls = { ... }` 替换默认控制层，或者只用 `VideoSurface(player)` 自己叠 UI
+- **列表播放**：整个列表共用一个 `DKPlayerState`，在哪一项里放 `DKVideoPlayer`，画面就出在哪一项，参考示例的 `ListScreen`
+- **全屏**：Activity 需要声明 `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"`，否则横竖屏切换会重建 Activity，播放器状态会丢失
+- **短视频 / 预缓存**：示例的 `ShortVideoScreen` 用 `VerticalPager` 实现上下滑动；预缓存用 `rememberVideoPreloader(factory)`，然后 `preloader?.preload(url)`。内核不支持时它返回 null，调用处不用区分内核
+- **混排信息流**：示例的短视频页数据在 `assets/short_feed_data`，混有竖屏视频（铺满）、横屏视频（居中不铺满）、广告和图文，按 `FeedItem.type` 分别渲染，停在图文页时会释放播放器。
+- **换内核**：`player.playerFactory = Media3ExoPlayerFactory.create()`，然后 `release()` 再 `start()`
+
+### 运行哪个 demo
+
+示例工程里 View demo 和 Compose demo 并存，桌面图标打开哪一个由 `dkplayer-sample/build.gradle.kts` 顶部的开关决定：
+
+```kotlin
+val useComposeDemo = true   // true = Compose demo，false = 原来的 View demo
+```
+
+## 预缓存
+
+`PlayerFactory.createPreloader(context)` 返回与内核配套的 `VideoPreloader`（`preload(url)` / `cancel(url)` / `cancelAll()` / `release()`），内核不支持时返回 null。View 和 Compose 都可以用。
+
+| 内核 | 预缓存 |
+|---|---|
+| Media3 | 支持，前提是工厂开启了 `CacheConfig.setUseBuiltInCache(true)`。用 Media3 自带的磁盘缓存，每个视频预缓存开头 1MB；只处理 http(s) 的普通文件，HLS / DASH 会被忽略 |
+| ijk | 暂未实现，返回 null |
+| 系统 MediaPlayer | 不支持，返回 null |
+
+播放和预缓存要用同一个工厂（或缓存配置相同的工厂），预缓存的数据播放时才能命中。
 
 ## 混淆
 

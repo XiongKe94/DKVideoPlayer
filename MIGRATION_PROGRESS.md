@@ -57,3 +57,47 @@
 - [x] 示例迁移：`ExoVideoView`、`CustomExoMediaPlayer`、`CustomExoPlayerActivity`（`ConcatenatingMediaSource` → `ConcatenatingMediaSource2`，`ClippingMediaSource` 改用 Builder）、`PlayRawAssetsActivity`、GL 渲染（`GlUtil` / `GlProgram` 改用 `androidx.media3.common.util`）；菜单去掉 “ExoPlayer” 选项
 - [x] `./gradlew assembleDebug assembleRelease --rerun-tasks` 通过
 - [ ] 真机验证：自定义 Exo 页面的拼接 / 裁剪 / 缓存、raw / assets 播放、GL 水印渲染
+
+## Compose 封装（2026-12-22）
+- [x] 新增 `dkplayer-compose` 模块，只依赖 `dkplayer-java` 的 `AbstractPlayer` / `PlayerFactory`，内核由使用方注入
+  - `DKPlayerState`：状态持有者，不持有 View；`rememberDKPlayerState()` 负责释放和前后台暂停/恢复
+  - `VideoSurface`：TextureView + 缩放（`VideoScale`）+ 旋转；`DKVideoPlayer`：加上默认控制层 `DefaultPlayerControls`
+  - `FullscreenEffect`：横屏、隐藏系统栏、返回键
+- [x] 依赖：Compose BOM 2026.06.01、activity-compose 1.13.1、lifecycle-runtime-compose 2.10.0。更新的版本要求 compileSdk 37，工程目前是 36，升 compileSdk 之前不要再往上升
+- [x] 示例新增 Compose demo（`xyz.doikki.dkplayer.compose`：点播 / 直播 / 列表播放），View demo 保留；桌面入口是 `.Launcher` 这个 activity-alias，指向哪个首页由 `dkplayer-sample/build.gradle.kts` 的 `useComposeDemo` 决定
+- [x] 模拟器（API 26）验证：Media3 / ijk / 系统播放器三个内核都能播放，内核来回切换、进度条、进出全屏、列表切换与滑出停止、切后台暂停恢复正常；debug 和 release 都能编译
+- 踩过的坑：
+  - Surface 被 ijk 软解画过之后不能再给 MediaCodec 用，切回 Media3 会报 `ERROR_CODE_DECODER_INIT_FAILED`，所以 `release()` 时让 `VideoSurface` 重建 TextureView（`surfaceGeneration`）
+  - API 26 上退出全屏转回竖屏后 Compose 里的 WindowInsets 还是横屏的值，`FullscreenEffect` 在方向变化 500ms 后补一次 `requestApplyInsets()`
+  - 无界面模拟器要加 `-no-audio`，否则播放线程卡在音频初始化，所有内核都一直缓冲
+- [x] 滑动手势（2026-12-23，`PlayerGestures.kt`）：横向快进 / 快退（滑满宽度 = 120 秒，松手才 seek）、左半边调窗口亮度、右半边调媒体音量；`gesturesEnabled` 默认等于 `isFullscreen`，因为非全屏时上下滑会和页面滚动冲突；全屏时忽略从屏幕边缘 24dp 内开始的滑动；离开播放器时恢复窗口原来的亮度。模拟器上三种手势均已验证
+- [ ] 未做：小窗、弹幕等 `dkplayer-ui` 里的高级组件；视频旋转（ijk 上报 rotation）只写了实现，没有找到带旋转信息的片源验证
+
+## 短视频与预缓存（2026-12-23）
+- [x] 核心模块新增 `VideoPreloader` 接口和 `PlayerFactory.createPreloader(context)`（默认返回 null）
+- [x] Media3 实现 `Media3VideoPreloader`：用 `CacheWriter` 把开头 1MB 写进播放用的同一个 `SimpleCache`，只有工厂开启 `useBuiltInCache` 时才返回；HLS / DASH 忽略。ijk 和系统播放器暂未实现
+- [x] `dkplayer-compose` 新增 `rememberVideoPreloader(factory)`
+- [x] Compose demo 新增短视频页 `ShortVideoScreen`（`VerticalPager`，自定义 UI，翻页停稳后切换视频并预缓存后面 2 条）；demo 里 Media3 工厂统一开启缓存，目录与 `MyApplication` 的全局配置相同（同一目录只能有一个 `SimpleCache`，两处配置的目录和大小必须保持一致）
+- [x] 模拟器验证（Media3）：第一条无缓存起播 2.36s，之后预缓存过的两条 0.98s、0.11s
+- [x] 顺带修复：`ttkk_data` 里有效的地址字段是 `videoPlayUrl`，View demo 的 `TtkkActivity` / `Ttkk2Activity` / `Ttkk3Activity` 原来用的 `videoDownloadUrl` 是失效的占位地址，已改
+- [ ] 未做：ijk 的预缓存；短视频页在 ijk / 系统播放器内核下没有单独跑过
+
+## 短视频切换闪烁（2026-12-23）
+- 现象（录屏逐帧确认）：翻页停稳后 封面 → 黑 3 帧 → 封面 → 黑十几帧 → 视频
+- 原因 1：页面用 `pagerState.settledPage` 判断当前页，它变化的那一帧播放器还是上一个视频的 Playing 状态，新页面把封面撤掉了。改为在调用 `play()` 的同一时刻更新 `playingPage`
+- 原因 2：用 `playState == Playing` 撤封面，但内核 READY 到第一帧画出来之间还有几帧。`DKPlayerState` 新增 `isVideoRendered`（由 TextureView 的 `onSurfaceTextureUpdated` 驱动，与内核无关），封面改为看它
+- `DKPlayerState` 加了调试日志（`setLogEnabled(true)` 时输出，tag `DKPlayer`，前缀 `DKPlayerState@`）：状态切换、surface 绑定/解绑、首帧
+- 模拟器和真机（R5CWB2883LZ，Media3）录屏逐帧复测：封面直接切到视频第一帧，中间没有黑帧。注意 oceans.mp4 本身开头是黑色淡入，不是闪烁
+
+## 短视频测试数据换成竖屏（2026-12-23）
+- `assets/ttkk_data` 的 100 条数据改为循环使用 11 个 Mixkit 竖屏视频（720×1280，H.264，9–28 秒，**没有音轨**）：`https://assets.mixkit.co/videos/<id>/<id>-720.mp4`，封面用配套首帧图 `<id>-thumb-720-0.jpg`；只改了 `videoPlayUrl`、`coverImgUrl`、`videoWidth`、`videoHeight` 四个字段。View demo 的 Ttkk 页面用的是同一份数据
+- 短视频页封面改为常驻、用透明度切换，解决滑走的那一页在播放器移走后露出约 3 帧黑条的问题
+- 真机（Media3）录屏逐帧确认：竖屏铺满全屏，封面与视频首帧一致，切换无黑帧
+
+## 短视频改为混排信息流（2026-12-23）
+- 新增 `assets/short_feed_data`（40 条）+ `bean/FeedItem.kt` + `DataUtil.getShortFeedFromAssets()`，Compose 短视频页改用这份数据；`ttkk_data` 仍给 View demo 的三个 Ttkk 页面用
+- 每 10 条的排列是「竖 竖 横 竖 广告 竖 竖 图文 竖 横」：竖屏视频 24、横屏视频 8、广告 4（横竖各 2）、图文 4（1–4 张图）
+- `type` 取值 `video` / `ad` / `image`；竖屏视频 `Crop` 铺满，横屏视频 `Fit` 居中；广告带“广告”标识和跳转按钮；图文页是横向 `HorizontalPager`，停在图文页时播放器 `release()`，预缓存跳过没有 `videoUrl` 的条目
+- 横屏视频一半是 Mixkit（无音轨、有封面），一半是带声音的片源（oceans、sintel、bunny 等，没有封面，标题带“（有声音）”）；图片用 picsum
+- 真机（API 36，Media3）验证：四种类型都正常显示，图文页左右滑动正常，release 包编译通过
+- [ ] 未验证：广告按钮点击跳转；ijk / 系统播放器内核下的混排页

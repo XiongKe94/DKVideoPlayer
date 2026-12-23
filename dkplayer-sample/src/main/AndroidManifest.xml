@@ -35,13 +35,26 @@
             android:name=".activity.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|screenLayout"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait" />
+
+        <!-- Compose demo 首页 -->
+        <activity
+            android:name=".compose.ComposeMainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+        <!-- 桌面入口：指向哪个首页由 dkplayer-sample/build.gradle.kts 里的 useComposeDemo 决定 -->
+        <activity-alias
+            android:name=".Launcher"
+            android:exported="true"
+            android:targetActivity="${launcherActivity}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <activity
             android:name=".activity.extend.FullScreenActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|screenLayout"

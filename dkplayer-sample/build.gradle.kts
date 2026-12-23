@@ -1,6 +1,11 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
+
+// 启动哪个 demo：true = Compose demo（ComposeMainActivity），false = 原来的 View demo（MainActivity）。
+// 两套代码都会打进包里，这里只决定桌面图标打开哪一个。
+val useComposeDemo = true
 
 android {
     namespace = "xyz.doikki.dkplayer"
@@ -13,6 +18,9 @@ android {
         versionCode = libs.versions.dkplayerCode.get().toInt()
         versionName = libs.versions.dkplayer.get()
         multiDexEnabled = true
+        manifestPlaceholders["launcherActivity"] =
+            if (useComposeDemo) "xyz.doikki.dkplayer.compose.ComposeMainActivity"
+            else "xyz.doikki.dkplayer.activity.MainActivity"
         ndk {
             // abiFilters += "arm64-v8a"
         }
@@ -29,6 +37,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     lint {
@@ -75,8 +84,16 @@ dependencies {
     implementation(libs.ndkbitmap.armv7a)
     implementation(libs.gson)
 
+    // Compose demo
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.androidx.activity.compose)
+
     implementation(project(":dkplayer-java"))
     implementation(project(":dkplayer-ui"))
+    implementation(project(":dkplayer-compose"))
     implementation(project(":dkplayer-players:ijk"))
     implementation(project(":dkplayer-players:media3Exo"))
 }

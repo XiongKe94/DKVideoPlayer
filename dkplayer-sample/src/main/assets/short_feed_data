@@ -1,0 +1,420 @@
+[
+    {
+        "id": 1,
+        "type": "video",
+        "author": "城市漫游者",
+        "title": "把生活过成自己喜欢的样子",
+        "videoUrl": "https://assets.mixkit.co/videos/1232/1232-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1232/1232-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 2,
+        "type": "video",
+        "author": "一只柠檬",
+        "title": "这个角度第一次见 #记录",
+        "videoUrl": "https://assets.mixkit.co/videos/1173/1173-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1173/1173-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 3,
+        "type": "video",
+        "author": "周末放映室",
+        "title": "周末就该这样过",
+        "videoUrl": "https://assets.mixkit.co/videos/4883/4883-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/4883/4883-thumb-720-0.jpg",
+        "width": 1280,
+        "height": 720
+    },
+    {
+        "id": 4,
+        "type": "video",
+        "author": "阿澈的日常",
+        "title": "谁懂这一刻的治愈感",
+        "videoUrl": "https://assets.mixkit.co/videos/34421/34421-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/34421/34421-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 5,
+        "type": "ad",
+        "author": "DKPlayer 推广",
+        "title": "这是一条广告示例：信息流里的视频广告，带“广告”标识和跳转按钮",
+        "videoUrl": "https://assets.mixkit.co/videos/4830/4830-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/4830/4830-thumb-720-0.jpg",
+        "width": 1280,
+        "height": 720,
+        "adButtonText": "了解详情",
+        "adUrl": "https://github.com/Doikki/DKVideoPlayer"
+    },
+    {
+        "id": 6,
+        "type": "video",
+        "author": "晚风电台",
+        "title": "路过的风景也值得停留",
+        "videoUrl": "https://assets.mixkit.co/videos/39745/39745-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/39745/39745-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 7,
+        "type": "video",
+        "author": "小满手记",
+        "title": "收藏了，下次也去这里",
+        "videoUrl": "https://assets.mixkit.co/videos/39764/39764-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/39764/39764-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 8,
+        "type": "image",
+        "author": "山野来信",
+        "title": "图文：看到最后有惊喜",
+        "images": [
+            "https://picsum.photos/seed/dkfeed0_0/720/1280",
+            "https://picsum.photos/seed/dkfeed0_1/720/1280",
+            "https://picsum.photos/seed/dkfeed0_2/720/1280"
+        ],
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 9,
+        "type": "video",
+        "author": "城市漫游者",
+        "title": "心情不好的时候就看这个",
+        "videoUrl": "https://assets.mixkit.co/videos/39874/39874-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/39874/39874-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 10,
+        "type": "video",
+        "author": "一只柠檬",
+        "title": "今天的光线刚刚好 #随手拍（有声音）",
+        "videoUrl": "https://vjs.zencdn.net/v/oceans.mp4",
+        "coverUrl": null,
+        "width": 960,
+        "height": 400
+    },
+    {
+        "id": 11,
+        "type": "video",
+        "author": "周末放映室",
+        "title": "把生活过成自己喜欢的样子",
+        "videoUrl": "https://assets.mixkit.co/videos/1261/1261-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1261/1261-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 12,
+        "type": "video",
+        "author": "阿澈的日常",
+        "title": "这个角度第一次见 #记录",
+        "videoUrl": "https://assets.mixkit.co/videos/1226/1226-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1226/1226-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 13,
+        "type": "video",
+        "author": "北纬三十度",
+        "title": "周末就该这样过",
+        "videoUrl": "https://assets.mixkit.co/videos/4840/4840-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/4840/4840-thumb-720-0.jpg",
+        "width": 1280,
+        "height": 720
+    },
+    {
+        "id": 14,
+        "type": "video",
+        "author": "晚风电台",
+        "title": "谁懂这一刻的治愈感",
+        "videoUrl": "https://assets.mixkit.co/videos/1164/1164-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1164/1164-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 15,
+        "type": "ad",
+        "author": "DKPlayer 推广",
+        "title": "这是一条广告示例：信息流里的视频广告，带“广告”标识和跳转按钮",
+        "videoUrl": "https://assets.mixkit.co/videos/1280/1280-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1280/1280-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280,
+        "adButtonText": "立即下载",
+        "adUrl": "https://github.com/Doikki/DKVideoPlayer"
+    },
+    {
+        "id": 16,
+        "type": "video",
+        "author": "山野来信",
+        "title": "路过的风景也值得停留",
+        "videoUrl": "https://assets.mixkit.co/videos/34487/34487-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/34487/34487-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 17,
+        "type": "video",
+        "author": "城市漫游者",
+        "title": "收藏了，下次也去这里",
+        "videoUrl": "https://assets.mixkit.co/videos/34404/34404-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/34404/34404-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 18,
+        "type": "image",
+        "author": "一只柠檬",
+        "title": "图文：看到最后有惊喜",
+        "images": [
+            "https://picsum.photos/seed/dkfeed1_0/720/1280"
+        ],
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 19,
+        "type": "video",
+        "author": "周末放映室",
+        "title": "心情不好的时候就看这个",
+        "videoUrl": "https://assets.mixkit.co/videos/1166/1166-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1166/1166-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 20,
+        "type": "video",
+        "author": "阿澈的日常",
+        "title": "今天的光线刚刚好 #随手拍（有声音）",
+        "videoUrl": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        "coverUrl": null,
+        "width": 854,
+        "height": 480
+    },
+    {
+        "id": 21,
+        "type": "video",
+        "author": "北纬三十度",
+        "title": "把生活过成自己喜欢的样子",
+        "videoUrl": "https://assets.mixkit.co/videos/3784/3784-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/3784/3784-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 22,
+        "type": "video",
+        "author": "晚风电台",
+        "title": "这个角度第一次见 #记录",
+        "videoUrl": "https://assets.mixkit.co/videos/32809/32809-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/32809/32809-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 23,
+        "type": "video",
+        "author": "小满手记",
+        "title": "周末就该这样过",
+        "videoUrl": "https://assets.mixkit.co/videos/4816/4816-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/4816/4816-thumb-720-0.jpg",
+        "width": 1280,
+        "height": 720
+    },
+    {
+        "id": 24,
+        "type": "video",
+        "author": "山野来信",
+        "title": "谁懂这一刻的治愈感",
+        "videoUrl": "https://assets.mixkit.co/videos/44691/44691-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/44691/44691-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 25,
+        "type": "ad",
+        "author": "DKPlayer 推广",
+        "title": "这是一条广告示例：信息流里的视频广告，带“广告”标识和跳转按钮",
+        "videoUrl": "https://assets.mixkit.co/videos/50608/50608-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/50608/50608-thumb-720-0.jpg",
+        "width": 1280,
+        "height": 720,
+        "adButtonText": "了解详情",
+        "adUrl": "https://github.com/Doikki/DKVideoPlayer"
+    },
+    {
+        "id": 26,
+        "type": "video",
+        "author": "一只柠檬",
+        "title": "路过的风景也值得停留",
+        "videoUrl": "https://assets.mixkit.co/videos/1168/1168-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1168/1168-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 27,
+        "type": "video",
+        "author": "周末放映室",
+        "title": "收藏了，下次也去这里",
+        "videoUrl": "https://assets.mixkit.co/videos/1170/1170-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1170/1170-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 28,
+        "type": "image",
+        "author": "阿澈的日常",
+        "title": "图文：看到最后有惊喜",
+        "images": [
+            "https://picsum.photos/seed/dkfeed2_0/720/1280",
+            "https://picsum.photos/seed/dkfeed2_1/720/1280",
+            "https://picsum.photos/seed/dkfeed2_2/720/1280",
+            "https://picsum.photos/seed/dkfeed2_3/720/1280"
+        ],
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 29,
+        "type": "video",
+        "author": "北纬三十度",
+        "title": "心情不好的时候就看这个",
+        "videoUrl": "https://assets.mixkit.co/videos/1180/1180-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1180/1180-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 30,
+        "type": "video",
+        "author": "晚风电台",
+        "title": "今天的光线刚刚好 #随手拍（有声音）",
+        "videoUrl": "https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-720p.mp4",
+        "coverUrl": null,
+        "width": 1280,
+        "height": 720
+    },
+    {
+        "id": 31,
+        "type": "video",
+        "author": "小满手记",
+        "title": "把生活过成自己喜欢的样子",
+        "videoUrl": "https://assets.mixkit.co/videos/1190/1190-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1190/1190-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 32,
+        "type": "video",
+        "author": "山野来信",
+        "title": "这个角度第一次见 #记录",
+        "videoUrl": "https://assets.mixkit.co/videos/1200/1200-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1200/1200-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 33,
+        "type": "video",
+        "author": "城市漫游者",
+        "title": "周末就该这样过",
+        "videoUrl": "https://assets.mixkit.co/videos/2408/2408-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/2408/2408-thumb-720-0.jpg",
+        "width": 1280,
+        "height": 720
+    },
+    {
+        "id": 34,
+        "type": "video",
+        "author": "一只柠檬",
+        "title": "谁懂这一刻的治愈感",
+        "videoUrl": "https://assets.mixkit.co/videos/1220/1220-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1220/1220-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 35,
+        "type": "ad",
+        "author": "DKPlayer 推广",
+        "title": "这是一条广告示例：信息流里的视频广告，带“广告”标识和跳转按钮",
+        "videoUrl": "https://assets.mixkit.co/videos/1270/1270-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1270/1270-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280,
+        "adButtonText": "立即下载",
+        "adUrl": "https://github.com/Doikki/DKVideoPlayer"
+    },
+    {
+        "id": 36,
+        "type": "video",
+        "author": "阿澈的日常",
+        "title": "路过的风景也值得停留",
+        "videoUrl": "https://assets.mixkit.co/videos/1230/1230-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1230/1230-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 37,
+        "type": "video",
+        "author": "北纬三十度",
+        "title": "收藏了，下次也去这里",
+        "videoUrl": "https://assets.mixkit.co/videos/1240/1240-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1240/1240-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 38,
+        "type": "image",
+        "author": "晚风电台",
+        "title": "图文：看到最后有惊喜",
+        "images": [
+            "https://picsum.photos/seed/dkfeed3_0/720/1280",
+            "https://picsum.photos/seed/dkfeed3_1/720/1280"
+        ],
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 39,
+        "type": "video",
+        "author": "小满手记",
+        "title": "心情不好的时候就看这个",
+        "videoUrl": "https://assets.mixkit.co/videos/1250/1250-720.mp4",
+        "coverUrl": "https://assets.mixkit.co/videos/1250/1250-thumb-720-0.jpg",
+        "width": 720,
+        "height": 1280
+    },
+    {
+        "id": 40,
+        "type": "video",
+        "author": "山野来信",
+        "title": "今天的光线刚刚好 #随手拍（有声音）",
+        "videoUrl": "https://media.w3.org/2010/05/bunny/trailer.mp4",
+        "coverUrl": null,
+        "width": 640,
+        "height": 360
+    }
+]

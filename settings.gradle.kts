@@ -26,5 +26,6 @@ rootProject.name = "DKVideoPlayer"
 include(":dkplayer-sample")
 include(":dkplayer-java")
 include(":dkplayer-ui")
+include(":dkplayer-compose")
 include(":dkplayer-players:ijk")
 include(":dkplayer-players:media3Exo")

@@ -26,6 +26,17 @@ import xyz.doikki.videoplayer.util.L
 @Deprecated("推荐 Ttkk2Activity")
 class TtkkActivity : BaseActivity<VideoView>() {
 
+    companion object {
+        private const val KEY_INDEX = "index"
+
+        @JvmStatic
+        fun start(context: Context, index: Int) {
+            val i = Intent(context, TtkkActivity::class.java)
+            i.putExtra(KEY_INDEX, index)
+            context.startActivity(i)
+        }
+    }
+
     private lateinit var mController: TtkkController
     private var mCurPos = 0
     private lateinit var mRecyclerView: RecyclerView
@@ -97,7 +108,7 @@ class TtkkActivity : BaseActivity<VideoView>() {
         videoView.release()
         Utils.removeViewFormParent(videoView)
         val item = mVideoList[position]
-        val playUrl = item.videoDownloadUrl
+        val playUrl = item.videoPlayUrl
         L.i("startPlay: position: $position  url: $playUrl")
         videoView.setUrl(playUrl)
         //请点进去看isDissociate的解释
@@ -110,16 +121,5 @@ class TtkkActivity : BaseActivity<VideoView>() {
     fun addData(view: View?) {
         mVideoList.addAll(DataUtil.getTtkkDataFromAssets(this))
         mTtkkAdapter.notifyDataSetChanged()
-    }
-
-    companion object {
-        private const val KEY_INDEX = "index"
-
-        @JvmStatic
-        fun start(context: Context, index: Int) {
-            val i = Intent(context, TtkkActivity::class.java)
-            i.putExtra(KEY_INDEX, index)
-            context.startActivity(i)
-        }
     }
 }

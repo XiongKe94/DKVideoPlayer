@@ -11,4 +11,10 @@ import android.content.Context
 abstract class PlayerFactory<P : AbstractPlayer> {
 
     abstract fun createPlayer(context: Context): P
+
+    /**
+     * 创建与这个内核配套的预缓存器，见 [VideoPreloader]。
+     * 默认返回 null，表示这个内核不支持预缓存；支持的内核（例如 Media3）会重写这个方法。
+     */
+    open fun createPreloader(context: Context): VideoPreloader? = null
 }

@@ -22,6 +22,17 @@ import xyz.doikki.videoplayer.util.L
  */
 class Ttkk2Activity : BaseActivity<VideoView>() {
 
+    companion object {
+        private const val KEY_INDEX = "index"
+
+        @JvmStatic
+        fun start(context: Context, index: Int) {
+            val i = Intent(context, Ttkk2Activity::class.java)
+            i.putExtra(KEY_INDEX, index)
+            context.startActivity(i)
+        }
+    }
+
     /**
      * 当前播放位置
      */
@@ -116,7 +127,7 @@ class Ttkk2Activity : BaseActivity<VideoView>() {
                 Utils.removeViewFormParent(videoView)
 
                 val ttkkBean = mVideoList[position]
-                val playUrl = ttkkBean.videoDownloadUrl
+                val playUrl = ttkkBean.videoPlayUrl
                 L.i("startPlay: position: $position  url: $playUrl")
                 videoView.setUrl(playUrl)
                 //请点进去看isDissociate的解释
@@ -136,16 +147,5 @@ class Ttkk2Activity : BaseActivity<VideoView>() {
 
     override fun onDestroy() {
         super.onDestroy()
-    }
-
-    companion object {
-        private const val KEY_INDEX = "index"
-
-        @JvmStatic
-        fun start(context: Context, index: Int) {
-            val i = Intent(context, Ttkk2Activity::class.java)
-            i.putExtra(KEY_INDEX, index)
-            context.startActivity(i)
-        }
     }
 }

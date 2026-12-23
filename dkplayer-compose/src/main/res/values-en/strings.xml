@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dkcompose_error">Playback error</string>
+    <string name="dkcompose_retry">Retry</string>
+    <string name="dkcompose_replay">Replay</string>
+    <string name="dkcompose_play">Play</string>
+    <string name="dkcompose_pause">Pause</string>
+    <string name="dkcompose_fullscreen">Fullscreen</string>
+    <string name="dkcompose_exit_fullscreen">Exit fullscreen</string>
+    <string name="dkcompose_back">Back</string>
+    <string name="dkcompose_brightness">Brightness %1$d%%</string>
+    <string name="dkcompose_volume">Volume %1$d%%</string>
+</resources>

@@ -1,6 +1,7 @@
 package xyz.doikki.dkplayer.util
 
 import android.content.Context
+import xyz.doikki.dkplayer.bean.FeedItem
 import xyz.doikki.dkplayer.bean.TtkkBean
 import xyz.doikki.dkplayer.bean.VideoBean
 import java.io.IOException
@@ -93,5 +94,17 @@ object DataUtil {
             e.printStackTrace()
         }
         return ArrayList()
+    }
+
+    /** 短视频混排信息流（视频 / 广告 / 图文），Compose demo 的短视频页使用 */
+    @JvmStatic
+    fun getShortFeedFromAssets(context: Context): List<FeedItem> {
+        return try {
+            val json = context.assets.open("short_feed_data").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            FeedItem.listFromJson(json)
+        } catch (e: IOException) {
+            e.printStackTrace()
+            emptyList()
+        }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
  *
  * @param title 标题，全屏时显示在顶部
  * @param scale 画面缩放方式
+ * @param surfaceType 用 TextureView 还是 SurfaceView 出画面，播放过程中可以切换
  * @param isLive 直播：不显示进度条和时长
  * @param onFullscreenChange 传 null 则不显示全屏按钮
  * @param gesturesEnabled 滑动手势（快进、亮度、音量），默认只在全屏时启用，见 [DefaultPlayerControls]
@@ -30,6 +31,7 @@ fun DKVideoPlayer(
     modifier: Modifier = Modifier,
     title: String = "",
     scale: VideoScale = VideoScale.Fit,
+    surfaceType: SurfaceType = SurfaceType.Texture,
     isLive: Boolean = false,
     isFullscreen: Boolean = false,
     onFullscreenChange: ((Boolean) -> Unit)? = null,
@@ -48,7 +50,7 @@ fun DKVideoPlayer(
     }
 ) {
     Box(modifier = modifier.background(Color.Black)) {
-        VideoSurface(state = state, modifier = Modifier.fillMaxSize(), scale = scale)
+        VideoSurface(state = state, modifier = Modifier.fillMaxSize(), scale = scale, surfaceType = surfaceType)
         controls()
     }
 }

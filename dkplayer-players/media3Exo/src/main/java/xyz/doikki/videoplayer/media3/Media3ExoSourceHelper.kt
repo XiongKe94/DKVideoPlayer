@@ -19,6 +19,8 @@ import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.rtmp.RtmpDataSource
 import androidx.media3.exoplayer.dash.DashMediaSource
+import androidx.media3.exoplayer.dash.DefaultDashChunkSource
+import androidx.media3.exoplayer.hls.HlsDataSourceFactory
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.source.MediaSource
@@ -72,12 +74,19 @@ class Media3ExoSourceHelperImpl(private val appContext: Context) {
             dataSourceFactory()
         }
         httpDataSourceFactory?.let { setHeaders(headers, it) }
+        // 播放列表 / manifest 不能走缓存：直播时它是不断更新的，缓存下来之后播放器永远拿不到新分片，
+        // 播完已缓冲的几秒就会卡住报错。分片照常走缓存
+        val manifestFactory = dataSourceFactory()
         return when (contentType) {
             C.CONTENT_TYPE_DASH -> {
-                DashMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(contentUri))
+                DashMediaSource.Factory(DefaultDashChunkSource.Factory(factory), manifestFactory)
+                    .createMediaSource(MediaItem.fromUri(contentUri))
             }
             C.CONTENT_TYPE_HLS -> {
-                HlsMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(contentUri))
+                val hlsDataSourceFactory = HlsDataSourceFactory { dataType ->
+                    if (dataType == C.DATA_TYPE_MANIFEST) manifestFactory.createDataSource() else factory.createDataSource()
+                }
+                HlsMediaSource.Factory(hlsDataSourceFactory).createMediaSource(MediaItem.fromUri(contentUri))
             }
             else -> {
                 ProgressiveMediaSource.Factory(factory).createMediaSource(MediaItem.fromUri(contentUri))
@@ -102,6 +111,20 @@ class Media3ExoSourceHelperImpl(private val appContext: Context) {
         val factory = cacheDataSourceFactory(cacheConfig)
         httpDataSourceFactory?.let { setHeaders(headers, it) }
         return factory.createDataSource()
+    }
+
+    /**
+     * 清空 [cacheConfig] 对应目录里的播放缓存（包括预缓存的数据），返回释放的字节数。
+     *
+     * 有磁盘 IO，不要在主线程调用。正在播放的视频不受影响，只是之后的数据要重新从网络读。
+     */
+    @JvmOverloads
+    fun clearCache(cacheConfig: CacheConfig? = null): Long {
+        val cache = getOrCreateCache(cacheConfig)
+        val before = cache.cacheSpace
+        // 必须通过 Cache 的接口删，直接删目录里的文件会让还开着的 SimpleCache 索引和文件对不上
+        cache.keys.toList().forEach { cache.removeResource(it) }
+        return (before - cache.cacheSpace).coerceAtLeast(0L)
     }
 
     private fun cacheDataSourceFactory(cacheConfig: CacheConfig?): CacheDataSource.Factory {

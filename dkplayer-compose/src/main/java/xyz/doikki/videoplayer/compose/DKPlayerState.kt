@@ -77,7 +77,7 @@ class DKPlayerState(
     private val surfaces = ArrayList<Surface>()
 
     /**
-     * 每次 [release] 加一，[VideoSurface] 据此重建 TextureView。
+     * 每次 [release] 加一，[VideoSurface] 据此重建渲染 View。
      *
      * 一个 Surface 被软解内核（ijk）画过之后就不能再交给 MediaCodec 用了，
      * 换内核或换视频时必须换一个新的 Surface，否则硬解内核会报解码器初始化失败。
@@ -231,6 +231,7 @@ class DKPlayerState(
 
         override fun onVideoSizeChanged(width: Int, height: Int) {
             videoSize = IntSize(width, height)
+            log("videoSize=${width}x$height")
         }
     }
 
@@ -457,11 +458,11 @@ class DKPlayerState(
         bindSurface(newSurface)
     }
 
-    /** [VideoSurface] 的 TextureView 收到新的一帧时调用 */
+    /** [VideoSurface] 确认当前 surface 上已经有画面时调用 */
     internal fun onFrameRendered(surface: Surface) {
         if (isVideoRendered || surfaces.lastOrNull() !== surface || player == null) return
         isVideoRendered = true
-        log("first frame rendered, playState=$playState")
+        log("first frame rendered, playState=$playState, videoSize=$videoSize")
     }
 
     internal fun detachSurface(oldSurface: Surface) {
@@ -481,6 +482,11 @@ class DKPlayerState(
         // 暂停状态下换了 surface，软解内核不会自动出画面，seek 一下触发渲染
         if (target != null && isPrepared && playState == PlayState.Paused) p.seekTo(currentPosition)
     }
+
+    /** 内核已经上报过开始渲染。给拿不到帧回调的 SurfaceView 判断有没有画面用 */
+    internal val hasRenderingStarted: Boolean
+        get() = player != null && isPrepared &&
+            (playState == PlayState.Playing || playState == PlayState.Paused || playState == PlayState.Completed)
 
     /** 调试日志，只有 VideoViewConfig 开启 setLogEnabled 时才输出 */
     private fun log(message: String) {

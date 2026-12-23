@@ -1,7 +1,9 @@
 package xyz.doikki.dkplayer.compose
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -10,16 +12,26 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
@@ -29,22 +41,33 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.bumptech.glide.Glide
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import xyz.doikki.dkplayer.activity.MainActivity
 import xyz.doikki.dkplayer.util.DataUtil
+import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.ijk.IjkPlayerFactory
 import xyz.doikki.videoplayer.media3.CacheConfig
 import xyz.doikki.videoplayer.media3.CacheKeyResolver
 import xyz.doikki.videoplayer.media3.Media3ExoPlayerFactory
+import xyz.doikki.videoplayer.media3.Media3ExoSourceHelper
 import xyz.doikki.videoplayer.player.AndroidMediaPlayerFactory
 import xyz.doikki.videoplayer.player.PlayerFactory
 import java.io.File
 
 /**
- * Compose demo 的首页。是否作为桌面入口由 dkplayer-sample/build.gradle.kts 里的 useComposeDemo 决定。
+ * 示例的桌面入口，默认显示 Compose demo；原来的 View demo（[MainActivity]）从首页顶部的按钮进入。
  */
 class ComposeMainActivity : ComponentActivity() {
 
@@ -69,19 +92,30 @@ enum class Kernel(val label: String) {
      * 这样边播边缓存，短视频页的预缓存也才能生效。
      */
     fun createFactory(context: Context): PlayerFactory<*> = when (this) {
-        Media3 -> Media3ExoPlayerFactory.create().setCacheConfig(
-            CacheConfig.builder()
-                .setUseBuiltInCache(true)
-                .setCacheDir(File(context.applicationContext.cacheDir, "video-cache"))
-                .setCacheKeyResolver(CacheKeyResolver { url ->
-                    val i = url.indexOf('?')
-                    if (i >= 0) url.substring(0, i) else url
-                })
-                .build()
-        )
+        Media3 -> Media3ExoPlayerFactory.create().setCacheConfig(media3CacheConfig(context))
         Ijk -> IjkPlayerFactory.create()
         System -> AndroidMediaPlayerFactory.create()
     }
+}
+
+private fun media3CacheConfig(context: Context): CacheConfig = CacheConfig.builder()
+    .setUseBuiltInCache(true)
+    .setCacheDir(File(context.applicationContext.cacheDir, "video-cache"))
+    .setCacheKeyResolver(CacheKeyResolver { url ->
+        val i = url.indexOf('?')
+        if (i >= 0) url.substring(0, i) else url
+    })
+    .build()
+
+/** 清掉 Media3 的视频缓存（含预缓存）和 Glide 的图片缓存，返回释放的视频缓存字节数 */
+private suspend fun clearDemoCaches(context: Context): Long {
+    val appContext = context.applicationContext
+    val freed = withContext(Dispatchers.IO) {
+        Glide.get(appContext).clearDiskCache()
+        Media3ExoSourceHelper.getInstance(appContext).clearCache(media3CacheConfig(appContext))
+    }
+    Glide.get(appContext).clearMemory()
+    return freed
 }
 
 private enum class Screen(val title: String, val description: String) {
@@ -92,12 +126,16 @@ private enum class Screen(val title: String, val description: String) {
     Short("短视频", "VerticalPager 上下滑动，自定义 UI，支持的内核会预缓存后面的视频")
 }
 
-private const val LIVE_URL = "https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8"
+// 直接用其中一路音视频合流的子播放列表：主播放列表（live.isml/.m3u8）里排在前面的有纯音频流，
+// ijk 只会选第一路，结果只有声音没有画面
+private const val LIVE_URL =
+    "https://demo.unified-streaming.com/k8s/live/stable/live.isml/live-audio_eng=128000-video=1000000.m3u8"
 
 @Composable
 private fun DemoApp() {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     var kernel by rememberSaveable { mutableStateOf(Kernel.Media3) }
+    var surfaceType by rememberSaveable { mutableStateOf(SurfaceType.Texture) }
     val backToHome = { screen = Screen.Home }
 
     BackHandler(enabled = screen != Screen.Home, onBack = backToHome)
@@ -111,6 +149,8 @@ private fun DemoApp() {
             isLive = false,
             kernel = kernel,
             onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
             onBack = backToHome
         )
 
@@ -120,18 +160,63 @@ private fun DemoApp() {
             isLive = true,
             kernel = kernel,
             onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
             onBack = backToHome
         )
 
-        Screen.List -> ListScreen(kernel = kernel, onBack = backToHome)
+        Screen.List -> ListScreen(
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
 
-        Screen.Short -> ShortVideoScreen(kernel = kernel, onBack = backToHome)
+        Screen.Short -> ShortVideoScreen(
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
     }
 }
 
 @Composable
 private fun HomeScreen(onOpen: (Screen) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var clearing by remember { mutableStateOf(false) }
     DemoScaffold(title = Screen.Home.title, onBack = null) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FilledTonalButton(
+                onClick = {
+                    clearing = true
+                    scope.launch {
+                        val message = try {
+                            "已清理缓存，释放视频缓存 %.1f MB".format(clearDemoCaches(context) / 1024f / 1024f)
+                        } catch (e: Exception) {
+                            "清理缓存失败：${e.message}"
+                        }
+                        clearing = false
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                },
+                enabled = !clearing,
+                modifier = Modifier.weight(1f)
+            ) { Text(if (clearing) "清理中…" else "清理缓存") }
+            Button(
+                onClick = { context.startActivity(Intent(context, MainActivity::class.java)) },
+                modifier = Modifier.weight(1f)
+            ) { Text("View demo") }
+        }
+        HorizontalDivider()
         Screen.entries.filter { it != Screen.Home }.forEach { item ->
             ListItem(
                 headlineContent = { Text(item.title) },
@@ -142,17 +227,13 @@ private fun HomeScreen(onOpen: (Screen) -> Unit) {
             )
             HorizontalDivider()
         }
-        Text(
-            text = "想运行原来的 View demo，把 dkplayer-sample/build.gradle.kts 里的 useComposeDemo 改成 false。",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp)
-        )
     }
 }
 
 /**
  * 带标题栏的页面骨架。全屏时去掉标题栏和系统栏留白，内容铺满整个窗口。
+ *
+ * @param actions 标题栏右侧的按钮，一般放 [PlayerOptionsButton]
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,6 +241,7 @@ fun DemoScaffold(
     title: String,
     onBack: (() -> Unit)?,
     isFullscreen: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     Scaffold(
@@ -167,6 +249,7 @@ fun DemoScaffold(
             if (!isFullscreen) {
                 TopAppBar(
                     title = { Text(title) },
+                    actions = actions,
                     navigationIcon = {
                         if (onBack != null) {
                             IconButton(onClick = onBack) {
@@ -189,4 +272,90 @@ fun DemoScaffold(
             content = content
         )
     }
+}
+
+/**
+ * 显示当前内核和渲染视图的按钮，点击弹出切换菜单，列表页和短视频页共用。
+ * 菜单选中后不自动收起，方便连续切换对比。
+ *
+ * @param onDarkBackground 叠在视频上面时用半透明白底，否则用主题的 tonal 配色
+ */
+@Composable
+fun PlayerOptionsButton(
+    kernel: Kernel,
+    onKernelChange: (Kernel) -> Unit,
+    surfaceType: SurfaceType,
+    onSurfaceTypeChange: (SurfaceType) -> Unit,
+    modifier: Modifier = Modifier,
+    onDarkBackground: Boolean = false
+) {
+    var expanded by remember { mutableStateOf(false) }
+    FilledTonalButton(
+        onClick = { expanded = true },
+        modifier = modifier,
+        colors = if (onDarkBackground) {
+            ButtonDefaults.filledTonalButtonColors(
+                containerColor = Color.White.copy(alpha = 0.22f),
+                contentColor = Color.White
+            )
+        } else {
+            ButtonDefaults.filledTonalButtonColors()
+        },
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+    ) {
+        Text("${kernel.label} · ${surfaceType.label()} ▾", maxLines = 1)
+        PlayerOptionsMenu(
+            expanded = expanded,
+            onDismiss = { expanded = false },
+            kernel = kernel,
+            onKernelChange = onKernelChange,
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = onSurfaceTypeChange
+        )
+    }
+}
+
+@Composable
+private fun PlayerOptionsMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    kernel: Kernel,
+    onKernelChange: (Kernel) -> Unit,
+    surfaceType: SurfaceType,
+    onSurfaceTypeChange: (SurfaceType) -> Unit
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        MenuSectionTitle("播放内核")
+        Kernel.entries.forEach { item ->
+            DropdownMenuItem(
+                text = { Text(item.label) },
+                leadingIcon = { RadioButton(selected = item == kernel, onClick = null) },
+                onClick = { if (item != kernel) onKernelChange(item) }
+            )
+        }
+        HorizontalDivider()
+        MenuSectionTitle("渲染视图")
+        SurfaceType.entries.forEach { item ->
+            DropdownMenuItem(
+                text = { Text(item.label()) },
+                leadingIcon = { RadioButton(selected = item == surfaceType, onClick = null) },
+                onClick = { onSurfaceTypeChange(item) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuSectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+}
+
+fun SurfaceType.label(): String = when (this) {
+    SurfaceType.Texture -> "TextureView"
+    SurfaceType.Surface -> "SurfaceView"
 }

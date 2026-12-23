@@ -44,11 +44,11 @@
             android:exported="true"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
-        <!-- 桌面入口：指向哪个首页由 dkplayer-sample/build.gradle.kts 里的 useComposeDemo 决定 -->
+        <!-- 桌面入口：默认打开 Compose demo，原来的 View demo（MainActivity）从它的首页进入 -->
         <activity-alias
             android:name=".Launcher"
             android:exported="true"
-            android:targetActivity="${launcherActivity}">
+            android:targetActivity=".compose.ComposeMainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

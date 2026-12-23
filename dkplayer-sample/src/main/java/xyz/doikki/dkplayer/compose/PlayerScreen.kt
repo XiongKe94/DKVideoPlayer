@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import xyz.doikki.videoplayer.compose.DKPlayerState
 import xyz.doikki.videoplayer.compose.DKVideoPlayer
 import xyz.doikki.videoplayer.compose.FullscreenEffect
+import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.VideoScale
 import xyz.doikki.videoplayer.compose.formatTime
 import xyz.doikki.videoplayer.compose.rememberDKPlayerState
@@ -42,6 +43,8 @@ fun PlayerScreen(
     isLive: Boolean,
     kernel: Kernel,
     onKernelChange: (Kernel) -> Unit,
+    surfaceType: SurfaceType,
+    onSurfaceTypeChange: (SurfaceType) -> Unit,
     onBack: () -> Unit
 ) {
     // 内核只在创建时注入一次，之后切换内核走下面的 playerFactory 赋值
@@ -63,6 +66,7 @@ fun PlayerScreen(
                 .aspectRatio(16f / 9f),
             title = title,
             scale = scale,
+            surfaceType = surfaceType,
             isLive = isLive,
             isFullscreen = isFullscreen,
             onFullscreenChange = { isFullscreen = it },
@@ -82,7 +86,9 @@ fun PlayerScreen(
                     state.start()
                 },
                 scale = scale,
-                onScaleChange = { scale = it }
+                onScaleChange = { scale = it },
+                surfaceType = surfaceType,
+                onSurfaceTypeChange = onSurfaceTypeChange
             )
         }
     }
@@ -96,7 +102,9 @@ private fun SettingsPanel(
     kernel: Kernel,
     onKernelChange: (Kernel) -> Unit,
     scale: VideoScale,
-    onScaleChange: (VideoScale) -> Unit
+    onScaleChange: (VideoScale) -> Unit,
+    surfaceType: SurfaceType,
+    onSurfaceTypeChange: (SurfaceType) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -150,6 +158,17 @@ private fun SettingsPanel(
                 FilterChip(
                     selected = item == scale,
                     onClick = { onScaleChange(item) },
+                    label = { Text(item.label()) }
+                )
+            }
+        }
+
+        SectionTitle("渲染视图")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SurfaceType.entries.forEach { item ->
+                FilterChip(
+                    selected = item == surfaceType,
+                    onClick = { onSurfaceTypeChange(item) },
                     label = { Text(item.label()) }
                 )
             }

@@ -64,7 +64,7 @@
   - `VideoSurface`：TextureView + 缩放（`VideoScale`）+ 旋转；`DKVideoPlayer`：加上默认控制层 `DefaultPlayerControls`
   - `FullscreenEffect`：横屏、隐藏系统栏、返回键
 - [x] 依赖：Compose BOM 2026.06.01、activity-compose 1.13.1、lifecycle-runtime-compose 2.10.0。更新的版本要求 compileSdk 37，工程目前是 36，升 compileSdk 之前不要再往上升
-- [x] 示例新增 Compose demo（`xyz.doikki.dkplayer.compose`：点播 / 直播 / 列表播放），View demo 保留；桌面入口是 `.Launcher` 这个 activity-alias，指向哪个首页由 `dkplayer-sample/build.gradle.kts` 的 `useComposeDemo` 决定
+- [x] 示例新增 Compose demo（`xyz.doikki.dkplayer.compose`：点播 / 直播 / 列表播放），View demo 保留；桌面入口是 `.Launcher` 这个 activity-alias，固定指向 Compose 首页（`useComposeDemo` 开关已于 2026-12-23 去掉，见下文）
 - [x] 模拟器（API 26）验证：Media3 / ijk / 系统播放器三个内核都能播放，内核来回切换、进度条、进出全屏、列表切换与滑出停止、切后台暂停恢复正常；debug 和 release 都能编译
 - 踩过的坑：
   - Surface 被 ijk 软解画过之后不能再给 MediaCodec 用，切回 Media3 会报 `ERROR_CODE_DECODER_INIT_FAILED`，所以 `release()` 时让 `VideoSurface` 重建 TextureView（`surfaceGeneration`）
@@ -101,3 +101,27 @@
 - 横屏视频一半是 Mixkit（无音轨、有封面），一半是带声音的片源（oceans、sintel、bunny 等，没有封面，标题带“（有声音）”）；图片用 picsum
 - 真机（API 36，Media3）验证：四种类型都正常显示，图文页左右滑动正常，release 包编译通过
 - [ ] 未验证：广告按钮点击跳转；ijk / 系统播放器内核下的混排页
+
+## 切换不同比例视频时闪一下（2026-12-23）
+- 现象（用户反馈）：从铺满的竖屏视频滑到横屏小视频时界面闪一下。真机 60fps 录屏没有抓到那一帧，下面是按代码和日志推断的原因
+- 原因：`release()` 会把 `videoSize` 清零并重建 TextureView，新 TextureView 先按“尺寸未知”铺满容器；新视频的尺寸回调到重新布局之间隔一帧以上，第一帧如果在这之间到达，就会以上一种大小被拉伸显示
+- 修复（`VideoSurface`）：`isVideoRendered` 改为“收到帧 **且** 布局已经用上当前 `videoSize`”才置位；在此之前 `VideoSurface` 自己盖一层黑色，没有封面的页面也不会露出拉伸帧
+- 验证：真机日志里每次都是 `videoSize` 先于 `first frame rendered`；竖→横→竖录屏逐帧无异常帧；暂停画面、列表页正常；debug / release 编译通过
+
+## 渲染视图切换、示例菜单、直播修复（2026-12-23）
+- `VideoSurface` / `DKVideoPlayer` 新增 `surfaceType` 参数：`SurfaceType.Texture`（默认）/ `SurfaceType.Surface`，播放中切换只换渲染 View，不重建播放器
+  - SurfaceView 的限制：不处理 `videoRotation`；没有逐帧回调，`isVideoRendered` 用“内核已开始渲染”估计（`DKPlayerState.hasRenderingStarted`）
+- 示例：
+  - 桌面入口固定打开 Compose 首页，首页顶部 `清理缓存` 和 `View demo` 两个按钮，后者启动原来的 `MainActivity`；清理缓存走新增的 `Media3ExoSourceHelperImpl.clearCache()`（逐个 `removeResource`，不直接删文件）加 Glide；`build.gradle.kts` 的 `useComposeDemo` 和 `launcherActivity` 占位符已删除
+  - 内核和渲染视图的选择提到 `DemoApp` 里，四个页面共用；列表页标题栏右侧、短视频页右上角放 `PlayerOptionsButton`（显示当前内核和渲染视图，点击弹出切换菜单）
+  - 直播地址换成 `demo.unified-streaming.com/k8s/live/stable/live.isml/live-audio_eng=128000-video=1000000.m3u8`（原 akamaized 地址的子播放列表 404）。故意用子播放列表而不是主播放列表 `live.isml/.m3u8`：主列表里有纯音频流，ijk 只选第一路，只出声音不出画面
+- 修复（`Media3ExoSourceHelper`）：开启内置缓存时 HLS 播放列表 / DASH manifest 也被 `CacheDataSource` 缓存，直播拿不到新分片，播几秒后报 `StuckPlayerException`。现在播放列表不走缓存，分片照常缓存
+- 真机（API 36）已验证：首页两个入口和 View demo 跳转；点播页 Media3 下 TextureView ⇄ SurfaceView 来回切换画面正常；修复前直播 Media3 播 8～17 秒必报错（已复现）
+- [ ] 未验证：修复后直播长时间播放（只看到正常起播，手机被占用没测完）；ijk / 系统内核播新直播地址（修复前 ijk 14 秒没起播，系统内核约 10 秒起播）；列表页、短视频页的切换按钮 / 菜单和 SurfaceView；首页清理缓存按钮；SurfaceView 下的居中裁剪和全屏
+
+## Compose demo 图片加载换成 Coil（2026-12-23）
+- Compose 示例（列表封面、短视频封面和图文页）用 `coil3.compose.AsyncImage`，不再用 `AndroidView + ImageView + Glide`；View demo 仍然用 Glide
+- 首页“清理缓存”清的是 Media3 视频缓存和 Coil 的图片缓存，不再清 Glide
+- Coil 固定在 3.4.0：它依赖的 kotlin-stdlib 正好是 2.3.21。3.5.0 起会把 stdlib 抬到 2.4.x，3.7.0 是 2.5.0，工程的 Kotlin 2.3.21 直接编译不过。升 Kotlin 之前不要升 Coil
+- 真机（API 36）验证：列表页封面正常显示，短视频页翻页正常，无崩溃；图文页的图片没有单独确认
+

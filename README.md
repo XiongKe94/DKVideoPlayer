@@ -128,19 +128,20 @@ fun PlayerScreen(url: String) {
 - **控制**：`play(url)`、`start()`、`pause()`、`togglePlay()`、`seekTo()`、`replay()`、`release()`；`isMuted`、`isLooping`、`speed` 直接赋值
 - **手势**：默认控制层支持横向滑动快进 / 快退、左半边上下滑调亮度、右半边上下滑调音量；默认只在全屏时启用，页面不滚动时可以给 `DKVideoPlayer` 传 `gesturesEnabled = true` 让非全屏也生效
 - **自定义 UI**：给 `DKVideoPlayer` 传 `controls = { ... }` 替换默认控制层，或者只用 `VideoSurface(player)` 自己叠 UI
-- **列表播放**：整个列表共用一个 `DKPlayerState`，在哪一项里放 `DKVideoPlayer`，画面就出在哪一项，参考示例的 `ListScreen`
+- **列表播放**：整个列表共用一个 `DKPlayerState`，在哪一项里放 `DKVideoPlayer`，画面就出在哪一项，参考示例的 `ListScreen`（里面还演示了滑动停下后自动播放第一个完整露出的视频）
 - **全屏**：Activity 需要声明 `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"`，否则横竖屏切换会重建 Activity，播放器状态会丢失
 - **短视频 / 预缓存**：示例的 `ShortVideoScreen` 用 `VerticalPager` 实现上下滑动；预缓存用 `rememberVideoPreloader(factory)`，然后 `preloader?.preload(url)`。内核不支持时它返回 null，调用处不用区分内核
 - **混排信息流**：示例的短视频页数据在 `assets/short_feed_data`，混有竖屏视频（铺满）、横屏视频（居中不铺满）、广告和图文，按 `FeedItem.type` 分别渲染，停在图文页时会释放播放器。
-- **换内核**：`player.playerFactory = Media3ExoPlayerFactory.create()`，然后 `release()` 再 `start()`
+- **渲染视图**：`VideoSurface` / `DKVideoPlayer` 的 `surfaceType` 参数，默认 `SurfaceType.Texture`（TextureView），可以换成 `SurfaceType.Surface`（SurfaceView，功耗更低，HDR / DRM 需要），播放过程中切换不会重建播放器。SurfaceView 不支持 ijk 软解的旋转信息，`isVideoRendered` 也只能估计
+- **换内核**：`player.switchPlayerFactory(Media3ExoPlayerFactory.create())`。有视频在播时换内核后从原位置继续，没有视频时只是记下、下次播放生效
 
 ### 运行哪个 demo
 
-示例工程里 View demo 和 Compose demo 并存，桌面图标打开哪一个由 `dkplayer-sample/build.gradle.kts` 顶部的开关决定：
+示例工程里 View demo 和 Compose demo 并存，桌面图标默认打开 Compose demo；首页顶部的 `View demo` 按钮进入原来的 View 示例，返回键回到 Compose 首页；旁边的 `清理缓存` 清掉 Media3 的视频缓存（含预缓存）和 Compose demo 的图片缓存（Coil）。
 
-```kotlin
-val useComposeDemo = true   // true = Compose demo，false = 原来的 View demo
-```
+Compose demo 的列表播放页标题栏右侧、短视频页右上角有一个显示当前内核和渲染视图的按钮，点击弹出菜单切换播放内核和渲染视图（TextureView / SurfaceView）。
+
+清理 Media3 的播放缓存：`Media3ExoSourceHelper.getInstance(context).clearCache(cacheConfig)`，在子线程调用，返回释放的字节数。
 
 ## 预缓存
 

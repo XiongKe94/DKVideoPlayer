@@ -37,14 +37,24 @@ import com.bumptech.glide.Glide
 import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.DKVideoPlayer
 import xyz.doikki.videoplayer.compose.FullscreenEffect
+import xyz.doikki.videoplayer.compose.PlayState
+import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.rememberDKPlayerState
 
 /**
  * 列表播放：整个列表共用一个 [xyz.doikki.videoplayer.compose.DKPlayerState]，
  * 点哪一项就在哪一项里放 [DKVideoPlayer]；正在播放的那一项滑出屏幕时释放播放器。
+ *
+ * 标题栏右侧的按钮可以切换内核和渲染视图。
  */
 @Composable
-fun ListScreen(kernel: Kernel, onBack: () -> Unit) {
+fun ListScreen(
+    kernel: Kernel,
+    onKernelChange: (Kernel) -> Unit,
+    surfaceType: SurfaceType,
+    onSurfaceTypeChange: (SurfaceType) -> Unit,
+    onBack: () -> Unit
+) {
     val videos = remember { DataUtil.getVideoList() }
     val context = LocalContext.current
     val state = rememberDKPlayerState(playerFactory = remember { kernel.createFactory(context) })
@@ -56,7 +66,28 @@ fun ListScreen(kernel: Kernel, onBack: () -> Unit) {
 
     FullscreenEffect(isFullscreen = isFullscreen, onExitFullscreen = { isFullscreen = false })
 
-    DemoScaffold(title = "列表播放（${kernel.label}）", onBack = onBack, isFullscreen = isFullscreen) {
+    DemoScaffold(
+        title = "列表播放",
+        onBack = onBack,
+        isFullscreen = isFullscreen,
+        actions = {
+            PlayerOptionsButton(
+                kernel = kernel,
+                onKernelChange = { newKernel ->
+                    onKernelChange(newKernel)
+                    state.playerFactory = newKernel.createFactory(context)
+                    // 正在播放的那一项用新内核重新开始，没有在播放的话下次点击时生效
+                    if (state.playState != PlayState.Idle) {
+                        state.release()
+                        state.start()
+                    }
+                },
+                surfaceType = surfaceType,
+                onSurfaceTypeChange = onSurfaceTypeChange,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+        }
+    ) {
         val playing = videos.getOrNull(playingIndex)
         if (isFullscreen && playing != null) {
             // 全屏时不显示列表，同一个 state 换一个地方出画面；
@@ -65,6 +96,7 @@ fun ListScreen(kernel: Kernel, onBack: () -> Unit) {
                 state = state,
                 modifier = Modifier.fillMaxSize(),
                 title = playing.getTitle(),
+                surfaceType = surfaceType,
                 isFullscreen = true,
                 onFullscreenChange = { isFullscreen = it }
             )
@@ -80,6 +112,7 @@ fun ListScreen(kernel: Kernel, onBack: () -> Unit) {
                                 state = state,
                                 modifier = itemModifier,
                                 title = video.getTitle(),
+                                surfaceType = surfaceType,
                                 onFullscreenChange = { isFullscreen = it }
                             )
                             // 这一项滑出屏幕（离开组合）时停止播放；进入全屏导致的离开不算

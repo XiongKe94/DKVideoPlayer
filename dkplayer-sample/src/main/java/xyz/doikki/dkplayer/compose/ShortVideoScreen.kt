@@ -53,6 +53,7 @@ import xyz.doikki.dkplayer.bean.FeedItem
 import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.DKPlayerState
 import xyz.doikki.videoplayer.compose.PlayState
+import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.VideoScale
 import xyz.doikki.videoplayer.compose.VideoSurface
 import xyz.doikki.videoplayer.compose.rememberDKPlayerState
@@ -68,13 +69,20 @@ private const val PRELOAD_AHEAD = 2
  * - 整个页面只有一个播放器，停在哪一页就在哪一页出画面；停在图文页时播放器释放
  * - 没有用默认控制层，直接在 [VideoSurface] 上叠自己的 UI
  * - 预缓存交给内核：[rememberVideoPreloader] 在内核不支持时返回 null，调用处不用区分内核
+ * - 右上角的按钮可以切换内核和渲染视图
  */
 @Composable
-fun ShortVideoScreen(kernel: Kernel, onBack: () -> Unit) {
+fun ShortVideoScreen(
+    kernel: Kernel,
+    onKernelChange: (Kernel) -> Unit,
+    surfaceType: SurfaceType,
+    onSurfaceTypeChange: (SurfaceType) -> Unit,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
     val feed = remember { DataUtil.getShortFeedFromAssets(context) }
     // 播放和预缓存用同一个工厂，预缓存的数据播放时才能命中
-    val factory = remember { kernel.createFactory(context) }
+    val factory = remember(kernel) { kernel.createFactory(context) }
     val state = rememberDKPlayerState(playerFactory = factory)
     val preloader = rememberVideoPreloader(factory)
     val pagerState = rememberPagerState { feed.size }
@@ -82,10 +90,11 @@ fun ShortVideoScreen(kernel: Kernel, onBack: () -> Unit) {
     // 新页面会先按“上一个视频正在播放”渲染一帧，把封面撤掉露出黑屏
     var playingPage by remember { mutableIntStateOf(-1) }
 
-    // 只在翻页停稳后切换，滑动过程中当前视频继续播放
-    LaunchedEffect(pagerState.settledPage) {
+    // 只在翻页停稳后切换，滑动过程中当前视频继续播放；换内核时当前页用新内核重新播放
+    LaunchedEffect(pagerState.settledPage, factory) {
         val page = pagerState.settledPage
         val item = feed.getOrNull(page) ?: return@LaunchedEffect
+        state.playerFactory = factory
 
         // 只保留接下来几条的预缓存，其余的（包括马上要播放的这条）都取消
         preloader?.cancelAll()
@@ -115,7 +124,12 @@ fun ShortVideoScreen(kernel: Kernel, onBack: () -> Unit) {
             val item = feed[page]
             when (item.type) {
                 FeedItem.TYPE_IMAGE -> ImagePage(item)
-                else -> VideoPage(item = item, state = state, isCurrent = page == playingPage)
+                else -> VideoPage(
+                    item = item,
+                    state = state,
+                    isCurrent = page == playingPage,
+                    surfaceType = surfaceType
+                )
             }
         }
 
@@ -132,15 +146,27 @@ fun ShortVideoScreen(kernel: Kernel, onBack: () -> Unit) {
             )
         }
 
-        Text(
-            text = if (preloader != null) "${kernel.label} · 预缓存已开启" else "${kernel.label} · 该内核暂不支持预缓存",
-            color = Color.White.copy(alpha = 0.8f),
-            fontSize = 12.sp,
+        Column(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 16.dp)
-        )
+                .padding(top = 4.dp, end = 12.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            PlayerOptionsButton(
+                kernel = kernel,
+                onKernelChange = onKernelChange,
+                surfaceType = surfaceType,
+                onSurfaceTypeChange = onSurfaceTypeChange,
+                onDarkBackground = true
+            )
+            Text(
+                text = if (preloader != null) "预缓存已开启" else "该内核暂不支持预缓存",
+                color = Color.White.copy(alpha = 0.8f),
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 2.dp, end = 4.dp)
+            )
+        }
     }
 }
 
@@ -149,7 +175,7 @@ fun ShortVideoScreen(kernel: Kernel, onBack: () -> Unit) {
  * 用数据里的宽高决定，而不是等播放器上报，这样封面和视频从一开始就是同一种摆法。
  */
 @Composable
-private fun VideoPage(item: FeedItem, state: DKPlayerState, isCurrent: Boolean) {
+private fun VideoPage(item: FeedItem, state: DKPlayerState, isCurrent: Boolean, surfaceType: SurfaceType) {
     val context = LocalContext.current
     val playState = state.playState
     // 真正有画面之后才撤掉封面。不能用 playState 判断：内核准备好到第一帧出来之间还有几帧是黑的
@@ -169,7 +195,8 @@ private fun VideoPage(item: FeedItem, state: DKPlayerState, isCurrent: Boolean) 
             VideoSurface(
                 state = state,
                 modifier = Modifier.fillMaxSize(),
-                scale = if (item.isPortrait) VideoScale.Crop else VideoScale.Fit
+                scale = if (item.isPortrait) VideoScale.Crop else VideoScale.Fit,
+                surfaceType = surfaceType
             )
         }
 

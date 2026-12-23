@@ -3,10 +3,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// 启动哪个 demo：true = Compose demo（ComposeMainActivity），false = 原来的 View demo（MainActivity）。
-// 两套代码都会打进包里，这里只决定桌面图标打开哪一个。
-val useComposeDemo = true
-
 android {
     namespace = "xyz.doikki.dkplayer"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -18,9 +14,6 @@ android {
         versionCode = libs.versions.dkplayerCode.get().toInt()
         versionName = libs.versions.dkplayer.get()
         multiDexEnabled = true
-        manifestPlaceholders["launcherActivity"] =
-            if (useComposeDemo) "xyz.doikki.dkplayer.compose.ComposeMainActivity"
-            else "xyz.doikki.dkplayer.activity.MainActivity"
         ndk {
             // abiFilters += "arm64-v8a"
         }

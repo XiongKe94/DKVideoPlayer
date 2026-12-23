@@ -53,6 +53,7 @@ import xyz.doikki.dkplayer.bean.FeedItem
 import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.DKPlayerState
 import xyz.doikki.videoplayer.compose.PlayState
+import xyz.doikki.videoplayer.compose.R as ComposeR
 import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.VideoScale
 import xyz.doikki.videoplayer.compose.VideoSurface
@@ -104,13 +105,15 @@ fun ShortVideoScreen(
     }
 
     // 翻页或换内核（预缓存器跟着内核换）之后重新排预缓存：只保留接下来几条，其余的（包括正在播放的这条）都取消。
-    // 图文页没有视频地址，自然被跳过
+    // 两次窗口里都有的地址不动，免得下到一半被取消再重新请求。图文页没有视频地址，自然被跳过
+    val preloading = remember(preloader) { mutableSetOf<String>() }
     LaunchedEffect(pagerState.settledPage, preloader) {
         val page = pagerState.settledPage
-        preloader?.cancelAll()
-        for (i in 1..PRELOAD_AHEAD) {
-            feed.getOrNull(page + i)?.videoUrl?.let { preloader?.preload(it) }
-        }
+        val wanted = (1..PRELOAD_AHEAD).mapNotNull { feed.getOrNull(page + it)?.videoUrl }
+        (preloading - wanted.toSet()).forEach { preloader?.cancel(it) }
+        preloading.clear()
+        preloading += wanted
+        wanted.forEach { preloader?.preload(it) }
     }
 
     Box(
@@ -144,7 +147,7 @@ fun ShortVideoScreen(
                 .padding(4.dp)
         ) {
             Icon(
-                painter = painterResource(xyz.doikki.videoplayer.compose.R.drawable.dkcompose_ic_back),
+                painter = painterResource(ComposeR.drawable.dkcompose_ic_back),
                 contentDescription = "返回",
                 tint = Color.White
             )
@@ -225,7 +228,7 @@ private fun VideoPage(item: FeedItem, state: DKPlayerState, isCurrent: Boolean, 
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(xyz.doikki.videoplayer.compose.R.drawable.dkcompose_ic_play),
+                    painter = painterResource(ComposeR.drawable.dkcompose_ic_play),
                     contentDescription = "播放",
                     tint = Color.White,
                     modifier = Modifier.size(44.dp)
@@ -387,7 +390,7 @@ private fun NetworkImage(url: String, crop: Boolean, modifier: Modifier = Modifi
     )
 }
 
-@Preview(name = "短视频页", showSystemUi = true)
+@Preview(name = "短视频页")
 @Composable
 private fun ShortVideoScreenPreview() {
     DemoTheme {

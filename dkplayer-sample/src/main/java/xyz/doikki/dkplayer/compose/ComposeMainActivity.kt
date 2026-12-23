@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.doikki.dkplayer.activity.MainActivity
 import xyz.doikki.dkplayer.util.DataUtil
+import xyz.doikki.videoplayer.compose.R as ComposeR
 import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.ijk.IjkPlayerFactory
 import xyz.doikki.videoplayer.media3.CacheConfig
@@ -280,7 +281,7 @@ fun DemoScaffold(
                         if (onBack != null) {
                             IconButton(onClick = onBack) {
                                 Icon(
-                                    painter = painterResource(xyz.doikki.videoplayer.compose.R.drawable.dkcompose_ic_back),
+                                    painter = painterResource(ComposeR.drawable.dkcompose_ic_back),
                                     contentDescription = "返回"
                                 )
                             }
@@ -386,7 +387,7 @@ fun SurfaceType.label(): String = when (this) {
     SurfaceType.Surface -> "SurfaceView"
 }
 
-@Preview(name = "首页", showSystemUi = true)
+@Preview(name = "首页")
 @Composable
 private fun HomeScreenPreview() {
     DemoTheme { HomeScreen(onOpen = {}) }

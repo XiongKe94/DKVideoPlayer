@@ -210,7 +210,7 @@ private fun VideoScale.label(): String = when (this) {
     VideoScale.Original -> "原始大小"
 }
 
-@Preview(name = "点播页", showSystemUi = true)
+@Preview(name = "点播页")
 @Composable
 private fun VodScreenPreview() {
     DemoTheme {
@@ -227,7 +227,7 @@ private fun VodScreenPreview() {
     }
 }
 
-@Preview(name = "直播页", showSystemUi = true)
+@Preview(name = "直播页")
 @Composable
 private fun LiveScreenPreview() {
     DemoTheme {

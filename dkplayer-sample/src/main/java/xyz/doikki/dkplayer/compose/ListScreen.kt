@@ -42,6 +42,7 @@ import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.DKVideoPlayer
 import xyz.doikki.videoplayer.compose.FullscreenEffect
 import xyz.doikki.videoplayer.compose.PlayState
+import xyz.doikki.videoplayer.compose.R as ComposeR
 import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.rememberDKPlayerState
 
@@ -238,7 +239,7 @@ private fun Cover(thumb: String, modifier: Modifier, onClick: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(xyz.doikki.videoplayer.compose.R.drawable.dkcompose_ic_play),
+                painter = painterResource(ComposeR.drawable.dkcompose_ic_play),
                 contentDescription = "播放",
                 tint = Color.White,
                 modifier = Modifier.size(32.dp)
@@ -247,7 +248,7 @@ private fun Cover(thumb: String, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-@Preview(name = "列表播放页", showSystemUi = true)
+@Preview(name = "列表播放页")
 @Composable
 private fun ListScreenPreview() {
     DemoTheme {

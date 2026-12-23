@@ -26,6 +26,7 @@ import xyz.doikki.dkplayer.R
 import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.DKPlayerState
 import xyz.doikki.videoplayer.compose.PlayState
+import xyz.doikki.videoplayer.compose.R as ComposeR
 import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.VideoScale
 import xyz.doikki.videoplayer.compose.VideoSurface
@@ -65,6 +66,9 @@ fun demoMediaItems(): List<MediaItem> {
  *
  * 所有卡片共用一个 [state]，[isCurrent] 为 true 的那一张才出画面，其余的只显示封面。
  * 视频卡片右上角有静音开关；[muted] 由页面持有，所以切一次对所有卡片都生效。
+ *
+ * @param isFullscreen 全屏时画面完整显示（不裁剪），也不再盖封面
+ * @param onFullscreenChange 不为空时，正在播放的卡片右下角显示全屏 / 退出全屏按钮
  */
 @Composable
 fun AutoPlayMediaCard(
@@ -74,7 +78,9 @@ fun AutoPlayMediaCard(
     surfaceType: SurfaceType,
     muted: Boolean,
     onMutedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFullscreen: Boolean = false,
+    onFullscreenChange: ((Boolean) -> Unit)? = null
 ) {
     val isPlayingHere = isCurrent && item.isVideo
     Box(modifier = modifier.background(Color.Black)) {
@@ -82,20 +88,22 @@ fun AutoPlayMediaCard(
             VideoSurface(
                 state = state,
                 modifier = Modifier.fillMaxSize(),
-                scale = VideoScale.Crop,
+                scale = if (isFullscreen) VideoScale.Fit else VideoScale.Crop,
                 surfaceType = surfaceType
             )
         }
 
-        // 封面一直留在组合里，只用透明度切换：有画面之后才撤掉，播放器离开时能立刻盖回来
-        AsyncImage(
-            model = item.imageUrl,
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer { alpha = if (isPlayingHere && state.isVideoRendered) 0f else 1f },
-            contentScale = ContentScale.Crop
-        )
+        if (!isFullscreen) {
+            // 封面一直留在组合里，只用透明度切换：有画面之后才撤掉，播放器离开时能立刻盖回来
+            AsyncImage(
+                model = item.imageUrl,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = if (isPlayingHere && state.isVideoRendered) 0f else 1f },
+                contentScale = ContentScale.Crop
+            )
+        }
 
         if (!item.isVideo) {
             Text(
@@ -109,25 +117,25 @@ fun AutoPlayMediaCard(
                     .padding(horizontal = 5.dp, vertical = 1.dp)
             )
         } else {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp)
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .clickable { onMutedChange(!muted) },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (muted) R.drawable.ic_compose_volume_off else R.drawable.ic_compose_volume_on
-                    ),
-                    contentDescription = if (muted) "取消静音" else "静音",
-                    tint = Color.White,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            OverlayButton(
+                iconRes = if (muted) R.drawable.ic_compose_volume_off else R.drawable.ic_compose_volume_on,
+                description = if (muted) "取消静音" else "静音",
+                onClick = { onMutedChange(!muted) },
+                modifier = Modifier.align(Alignment.TopEnd)
+            )
+        }
+
+        if (isPlayingHere && onFullscreenChange != null) {
+            OverlayButton(
+                iconRes = if (isFullscreen) {
+                    ComposeR.drawable.dkcompose_ic_fullscreen_exit
+                } else {
+                    ComposeR.drawable.dkcompose_ic_fullscreen
+                },
+                description = if (isFullscreen) "退出全屏" else "全屏",
+                onClick = { onFullscreenChange(!isFullscreen) },
+                modifier = Modifier.align(Alignment.BottomEnd)
+            )
         }
 
         if (isPlayingHere && state.playState == PlayState.Error) {
@@ -145,6 +153,26 @@ fun AutoPlayMediaCard(
     }
 }
 
+@Composable
+private fun OverlayButton(iconRes: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .padding(8.dp)
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = description,
+            tint = Color.White,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
 @Preview(name = "视频卡片", widthDp = 320, heightDp = 180)
 @Composable
 private fun VideoCardPreview() {
@@ -156,7 +184,8 @@ private fun VideoCardPreview() {
             surfaceType = SurfaceType.Texture,
             muted = true,
             onMutedChange = {},
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            onFullscreenChange = {}
         )
     }
 }

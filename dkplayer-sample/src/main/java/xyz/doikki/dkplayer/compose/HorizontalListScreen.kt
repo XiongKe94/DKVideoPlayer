@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
@@ -22,13 +23,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import xyz.doikki.videoplayer.compose.FullscreenEffect
 import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.rememberDKPlayerState
 
@@ -40,6 +44,7 @@ private const val NO_VIDEO = -1
  * - 整个列表只有一个播放器；完整露出的只有广告时不播放
  * - 没有播放控制，不能暂停，视频循环播放
  * - 视频右上角的静音开关对所有项生效，每次进入页面恢复 [DEFAULT_MUTED]
+ * - 正在播放的视频右下角有全屏按钮：全屏时不显示列表，同一个播放器换个地方出画面，播放不中断
  */
 @Composable
 fun HorizontalListScreen(
@@ -55,6 +60,11 @@ fun HorizontalListScreen(
     val listState = rememberLazyListState()
     var muted by remember { mutableStateOf(DEFAULT_MUTED) }
     var playingIndex by remember { mutableIntStateOf(NO_VIDEO) }
+    var isFullscreen by remember { mutableStateOf(false) }
+    // 列表项的 onDispose 和下面的 collect 里要读到最新的全屏状态
+    val latestFullscreen by rememberUpdatedState(isFullscreen)
+
+    FullscreenEffect(isFullscreen = isFullscreen, onExitFullscreen = { isFullscreen = false })
 
     LaunchedEffect(muted) { state.isMuted = muted }
 
@@ -64,7 +74,8 @@ fun HorizontalListScreen(
         snapshotFlow {
             if (listState.isScrollInProgress) null else listState.layoutInfo.autoPlayTarget(items)
         }.collect { target ->
-            if (target == null || target == playingIndex) return@collect
+            // 全屏时列表不在界面上，布局信息是旧的
+            if (target == null || latestFullscreen || target == playingIndex) return@collect
             playingIndex = target
             val videoUrl = items.getOrNull(target)?.videoUrl
             if (videoUrl != null) state.play(videoUrl) else state.release()
@@ -74,6 +85,7 @@ fun HorizontalListScreen(
     DemoScaffold(
         title = "横向列表",
         onBack = onBack,
+        isFullscreen = isFullscreen,
         actions = {
             PlayerOptionsButton(
                 kernel = kernel,
@@ -87,6 +99,22 @@ fun HorizontalListScreen(
             )
         }
     ) {
+        val playing = items.getOrNull(playingIndex)
+        if (isFullscreen && playing != null) {
+            // 退出全屏后列表按原来的滚动位置恢复，画面回到列表项里
+            AutoPlayMediaCard(
+                item = playing,
+                state = state,
+                isCurrent = true,
+                surfaceType = surfaceType,
+                muted = muted,
+                onMutedChange = { muted = it },
+                modifier = Modifier.fillMaxSize(),
+                isFullscreen = true,
+                onFullscreenChange = { isFullscreen = it }
+            )
+            return@DemoScaffold
+        }
         LazyRow(
             state = listState,
             modifier = Modifier
@@ -109,7 +137,8 @@ fun HorizontalListScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(12.dp)),
+                        onFullscreenChange = { isFullscreen = it }
                     )
                     Text(
                         text = item.title,
@@ -117,10 +146,10 @@ fun HorizontalListScreen(
                         modifier = Modifier.padding(top = 8.dp)
                     )
                     if (index == playingIndex) {
-                        // 正在播的这一项滑出屏幕（离开组合）时停止播放
+                        // 正在播的这一项滑出屏幕（离开组合）时停止播放；进入全屏导致的离开不算
                         DisposableEffect(Unit) {
                             onDispose {
-                                if (playingIndex == index) {
+                                if (!latestFullscreen && playingIndex == index) {
                                     state.release()
                                     playingIndex = NO_VIDEO
                                 }
@@ -158,7 +187,7 @@ private fun LazyListLayoutInfo.autoPlayTarget(items: List<MediaItem>): Int? {
     return if (items.getOrNull(mostVisible)?.isVideo == true) mostVisible else NO_VIDEO
 }
 
-@Preview(name = "横向列表", showSystemUi = true)
+@Preview(name = "横向列表")
 @Composable
 private fun HorizontalListScreenPreview() {
     DemoTheme {

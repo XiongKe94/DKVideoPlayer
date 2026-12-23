@@ -158,7 +158,7 @@ fun BannerScreen(
     }
 }
 
-@Preview(name = "视频 Banner", showSystemUi = true)
+@Preview(name = "视频 Banner")
 @Composable
 private fun BannerScreenPreview() {
     DemoTheme {

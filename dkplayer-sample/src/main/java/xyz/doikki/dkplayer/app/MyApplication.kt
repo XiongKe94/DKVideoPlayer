@@ -1,5 +1,6 @@
 package xyz.doikki.dkplayer.app
 
+import android.util.Log
 import androidx.multidex.MultiDexApplication
 import xyz.doikki.videoplayer.BuildConfig
 import xyz.doikki.videoplayer.media3.CacheConfig
@@ -31,6 +32,11 @@ class MyApplication : MultiDexApplication() {
         VideoViewManager.setConfig(
             VideoViewConfig.newBuilder()
                 .setLogEnabled(BuildConfig.DEBUG) //调试的时候请打开日志，方便排错
+                // 日志输出到哪里，不设置默认就是logcat；这里演示怎么接，换成Timber等自己的日志工具也是在这里
+                .setLogger { priority, tag, message, throwable ->
+                    val text = if (throwable != null) "$message\n${Log.getStackTraceString(throwable)}" else message
+                    Log.println(priority, tag, text)
+                }
                 /* 软解，支持格式较多，可通过自编译so扩展格式，结合 {@link xyz.doikki.dkplayer.widget.videoview.IjkVideoView} 使用更佳 */
 //                .setPlayerFactory(IjkPlayerFactory.create())
 //                .setPlayerFactory(AndroidMediaPlayerFactory.create()) //不推荐使用，兼容性较差

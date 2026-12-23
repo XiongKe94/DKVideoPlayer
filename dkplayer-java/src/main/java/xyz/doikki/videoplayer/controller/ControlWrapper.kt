@@ -13,6 +13,11 @@ open class ControlWrapper(
     private val mController: IVideoController
 ) : MediaPlayerControl, IVideoController {
 
+    /**
+     * 被包装的播放器，一般是 VideoView。ControlComponent 需要 [MediaPlayerControl] 以外的信息（例如当前内核）时从这里取
+     */
+    fun getPlayerControl(): MediaPlayerControl = mPlayerControl
+
     override fun start() {
         mPlayerControl.start()
     }

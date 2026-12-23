@@ -34,6 +34,31 @@ open class BaseVideoView<P : AbstractPlayer> @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr), MediaPlayerControl, AbstractPlayer.PlayerEventListener {
 
+    companion object {
+        const val SCREEN_SCALE_DEFAULT = 0
+        const val SCREEN_SCALE_16_9 = 1
+        const val SCREEN_SCALE_4_3 = 2
+        const val SCREEN_SCALE_MATCH_PARENT = 3
+        const val SCREEN_SCALE_ORIGINAL = 4
+        const val SCREEN_SCALE_CENTER_CROP = 5
+
+        //播放器的各种状态
+        const val STATE_ERROR = -1
+        const val STATE_IDLE = 0
+        const val STATE_PREPARING = 1
+        const val STATE_PREPARED = 2
+        const val STATE_PLAYING = 3
+        const val STATE_PAUSED = 4
+        const val STATE_PLAYBACK_COMPLETED = 5
+        const val STATE_BUFFERING = 6
+        const val STATE_BUFFERED = 7
+        const val STATE_START_ABORT = 8//开始播放中止
+
+        const val PLAYER_NORMAL = 10        // 普通播放器
+        const val PLAYER_FULL_SCREEN = 11   // 全屏播放器
+        const val PLAYER_TINY_SCREEN = 12   // 小屏播放器
+    }
+
     @JvmField
     protected var mMediaPlayer: P? = null//播放器
 
@@ -656,6 +681,11 @@ open class BaseVideoView<P : AbstractPlayer> @JvmOverloads constructor(
     }
 
     /**
+     * 当前使用的播放核心工厂：没有调用过[setPlayerFactory]时是[VideoViewManager]的全局配置
+     */
+    open fun getPlayerFactory(): PlayerFactory<*> = mPlayerFactory
+
+    /**
      * 自定义播放核心，继承[PlayerFactory]实现自己的播放核心
      */
     open fun setPlayerFactory(playerFactory: PlayerFactory<*>?) {
@@ -996,30 +1026,5 @@ open class BaseVideoView<P : AbstractPlayer> @JvmOverloads constructor(
         //activity切到后台后可能被系统回收，故在此处进行进度保存
         saveProgress()
         return super.onSaveInstanceState()
-    }
-
-    companion object {
-        const val SCREEN_SCALE_DEFAULT = 0
-        const val SCREEN_SCALE_16_9 = 1
-        const val SCREEN_SCALE_4_3 = 2
-        const val SCREEN_SCALE_MATCH_PARENT = 3
-        const val SCREEN_SCALE_ORIGINAL = 4
-        const val SCREEN_SCALE_CENTER_CROP = 5
-
-        //播放器的各种状态
-        const val STATE_ERROR = -1
-        const val STATE_IDLE = 0
-        const val STATE_PREPARING = 1
-        const val STATE_PREPARED = 2
-        const val STATE_PLAYING = 3
-        const val STATE_PAUSED = 4
-        const val STATE_PLAYBACK_COMPLETED = 5
-        const val STATE_BUFFERING = 6
-        const val STATE_BUFFERED = 7
-        const val STATE_START_ABORT = 8//开始播放中止
-
-        const val PLAYER_NORMAL = 10        // 普通播放器
-        const val PLAYER_FULL_SCREEN = 11   // 全屏播放器
-        const val PLAYER_TINY_SCREEN = 12   // 小屏播放器
     }
 }

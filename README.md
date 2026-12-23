@@ -17,7 +17,8 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 
 | 模块 | 说明 |
 |---|---|
-| `dkplayer-java` | 核心：`VideoView`、控制器基类、渲染 View、系统 MediaPlayer |
+| `dkplayer-core` | 内核抽象，不含任何 View：`AbstractPlayer`、`PlayerFactory`、系统 MediaPlayer、`PlayerConfig`、进度管理和预缓存接口 |
+| `dkplayer-java` | View 封装：`VideoView`、控制器基类、渲染 View，依赖并对外传递 `dkplayer-core` |
 | `dkplayer-ui` | 默认 UI：`StandardVideoController` 及各控制组件 |
 | `dkplayer-compose` | Jetpack Compose 封装：`DKPlayerState`、`VideoSurface`、`DKVideoPlayer` |
 | `dkplayer-players:media3Exo` | Media3 ExoPlayer 播放器（推荐） |
@@ -30,13 +31,17 @@ Android 视频播放器，基于 [Doikki/DKVideoPlayer](https://github.com/Doikk
 
 ```kotlin
 dependencies {
-    implementation(project(":dkplayer-java"))
-    implementation(project(":dkplayer-ui"))                 // 可选，默认 UI（View）
-    // implementation(project(":dkplayer-compose"))         // 可选，Compose 封装，不需要 dkplayer-ui
+    // View 方式
+    implementation(project(":dkplayer-java"))               // 自动带上 dkplayer-core
+    implementation(project(":dkplayer-ui"))                 // 可选，默认 UI
+    // Compose 方式：不需要 dkplayer-java 和 dkplayer-ui
+    // implementation(project(":dkplayer-compose"))         // 自动带上 dkplayer-core
     implementation(project(":dkplayer-players:media3Exo"))  // 按需选择播放器
     // implementation(project(":dkplayer-players:ijk"))
 }
 ```
+
+`dkplayer-core` 不用单独写依赖，但模块本身要复制进工程并 include。纯 Compose 项目只需要 `dkplayer-core`、`dkplayer-compose` 和内核模块，不会带进任何 View 封装的代码。
 
 > Maven Central 上 `xyz.doikki.android.dkplayer` 的已有版本是原作者发布的 Java 旧版，不包含本次修改。如果需要以 Maven 依赖方式引入，请用 `gradle/publish.gradle.kts` 自行发布。
 
@@ -99,12 +104,23 @@ override fun onBackPressed() { if (!videoView.onBackPressed()) super.onBackPress
 
 ## 在 Compose 中使用
 
-依赖 `dkplayer-compose` 和需要的内核模块。播放器分成两部分：`DKPlayerState` 持有播放器和状态，`VideoSurface` 只负责出画面；`DKVideoPlayer` 是带默认控制层的成品。
+依赖 `dkplayer-compose` 和需要的内核模块。全局默认值（内核、进度管理、音频焦点、日志）在 Application 里改 `PlayerConfig`，例如 `PlayerConfig.playerFactory = Media3ExoPlayerFactory.create()`；同时用了 View 封装的项目照旧调用 `VideoViewManager.setConfig()`，它会同步到 `PlayerConfig`，不用配两次。
+
+日志默认输出到 logcat（tag 为 `DKPlayer`）。想接到自己的日志工具（Timber、xlog、写文件等），实现 `PlayerLogger` 接口赋给 `PlayerConfig.logger`，View 方式也可以用 `VideoViewConfig.Builder.setLogger()`：
+
+```kotlin
+PlayerConfig.isLogEnabled = true   // 总开关，关着的时候 logger 不会被调用
+PlayerConfig.logger = PlayerLogger { priority, tag, message, throwable ->
+    Timber.tag(tag).log(priority, throwable, message)
+}
+```
+
+播放器分成两部分：`DKPlayerState` 持有播放器和状态，`VideoSurface` 只负责出画面；`DKVideoPlayer` 是带默认控制层的成品。
 
 ```kotlin
 @Composable
 fun PlayerScreen(url: String) {
-    // 内核通过工厂注入，不传则用 VideoViewManager 的全局配置；离开页面自动释放，切后台自动暂停
+    // 内核通过工厂注入，不传则用 PlayerConfig 的全局配置；离开页面自动释放，切后台自动暂停
     val player = rememberDKPlayerState(playerFactory = remember { IjkPlayerFactory.create() })
     var isFullscreen by remember { mutableStateOf(false) }
 

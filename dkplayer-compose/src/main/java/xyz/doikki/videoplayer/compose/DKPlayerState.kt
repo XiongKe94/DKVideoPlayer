@@ -20,9 +20,9 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import xyz.doikki.videoplayer.player.AbstractPlayer
+import xyz.doikki.videoplayer.player.PlayerConfig
 import xyz.doikki.videoplayer.player.PlayerFactory
 import xyz.doikki.videoplayer.player.ProgressManager
-import xyz.doikki.videoplayer.player.VideoViewManager
 import xyz.doikki.videoplayer.util.L
 import java.io.IOException
 
@@ -52,16 +52,16 @@ enum class PlayState {
  * 画面由 [VideoSurface] 负责，同一个 state 在哪里放 [VideoSurface]，画面就出在哪里。
  *
  * 内核通过 [playerFactory] 注入（`IjkPlayerFactory.create()`、`Media3ExoPlayerFactory.create()` 等），
- * 默认读取 [VideoViewManager] 的全局配置。
+ * 默认读取 [PlayerConfig] 的全局配置。
  *
  * 所有方法都必须在主线程调用。不用 [rememberDKPlayerState] 创建时，要自己在合适的时机调用 [release]。
  */
 @Stable
 class DKPlayerState(
     context: Context,
-    playerFactory: PlayerFactory<*> = VideoViewManager.getConfig().mPlayerFactory,
-    enableAudioFocus: Boolean = VideoViewManager.getConfig().mEnableAudioFocus,
-    private val progressManager: ProgressManager? = VideoViewManager.getConfig().mProgressManager
+    playerFactory: PlayerFactory<*> = PlayerConfig.playerFactory,
+    enableAudioFocus: Boolean = PlayerConfig.isAudioFocusEnabled,
+    private val progressManager: ProgressManager? = PlayerConfig.progressManager
 ) {
 
     private companion object {
@@ -539,7 +539,7 @@ class DKPlayerState(
         this.duration = duration
     }
 
-    /** 调试日志，只有 VideoViewConfig 开启 setLogEnabled 时才输出 */
+    /** 调试日志，只有 PlayerConfig.isLogEnabled 开启时才输出 */
     private fun log(message: String) {
         L.d("DKPlayerState@${Integer.toHexString(hashCode())}: $message")
     }
@@ -548,7 +548,7 @@ class DKPlayerState(
 /**
  * 创建并记住一个 [DKPlayerState]，离开组合时自动 [DKPlayerState.release]。
  *
- * @param playerFactory 播放内核，不传则用 [VideoViewManager] 的全局配置
+ * @param playerFactory 播放内核，不传则用 [PlayerConfig] 的全局配置
  * @param pauseOnBackground 页面不可见（ON_PAUSE）时自动暂停，回来后如果之前在播放则自动继续
  */
 @Composable

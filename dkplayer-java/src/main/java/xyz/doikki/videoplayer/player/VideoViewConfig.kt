@@ -2,6 +2,7 @@ package xyz.doikki.videoplayer.player
 
 import xyz.doikki.videoplayer.render.RenderViewFactory
 import xyz.doikki.videoplayer.render.TextureRenderViewFactory
+import xyz.doikki.videoplayer.util.PlayerLogger
 
 /**
  * 播放器全局配置
@@ -28,11 +29,14 @@ open class VideoViewConfig private constructor(builder: Builder) {
     val mIsEnableLog: Boolean = builder.mIsEnableLog
 
     @JvmField
+    val mLogger: PlayerLogger? = builder.mLogger
+
+    @JvmField
     val mProgressManager: ProgressManager? = builder.mProgressManager
 
-    //默认为AndroidMediaPlayer
+    //没有设置时沿用 PlayerConfig 里的内核，默认为AndroidMediaPlayer
     @JvmField
-    val mPlayerFactory: PlayerFactory<*> = builder.mPlayerFactory ?: AndroidMediaPlayerFactory.create()
+    val mPlayerFactory: PlayerFactory<*> = builder.mPlayerFactory ?: PlayerConfig.playerFactory
 
     @JvmField
     val mScreenScaleType: Int = builder.mScreenScaleType
@@ -48,6 +52,7 @@ open class VideoViewConfig private constructor(builder: Builder) {
     class Builder {
 
         internal var mIsEnableLog = false
+        internal var mLogger: PlayerLogger? = null
         internal var mPlayOnMobileNetwork = true
         internal var mEnableOrientation = false
         internal var mEnableAudioFocus = true
@@ -94,6 +99,14 @@ open class VideoViewConfig private constructor(builder: Builder) {
          */
         fun setLogEnabled(enableLog: Boolean): Builder {
             mIsEnableLog = enableLog
+            return this
+        }
+
+        /**
+         * 自定义日志输出，不设置则输出到logcat，需要同时打开 [setLogEnabled]
+         */
+        fun setLogger(logger: PlayerLogger?): Builder {
+            mLogger = logger
             return this
         }
 

@@ -23,7 +23,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":dkplayer-java"))
+    implementation(project(":dkplayer-core"))
     api(libs.media3.exoplayer)
     api(libs.media3.exoplayer.dash)
     api(libs.media3.exoplayer.hls)

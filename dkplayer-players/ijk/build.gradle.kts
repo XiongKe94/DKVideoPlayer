@@ -24,7 +24,7 @@ android {
 }
 
 dependencies {
-    compileOnly(project(":dkplayer-java"))
+    compileOnly(project(":dkplayer-core"))
 }
 
 extra["PUBLISH_ARTIFACT_ID"] = "player-ijk"

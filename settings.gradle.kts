@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 rootProject.name = "DKVideoPlayer"
 
 include(":dkplayer-sample")
+include(":dkplayer-core")
 include(":dkplayer-java")
 include(":dkplayer-ui")
 include(":dkplayer-compose")

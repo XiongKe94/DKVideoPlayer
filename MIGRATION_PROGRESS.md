@@ -59,7 +59,9 @@
 - [ ] 真机验证：自定义 Exo 页面的拼接 / 裁剪 / 缓存、raw / assets 播放、GL 水印渲染
 
 ## Compose 封装（2026-12-22）
-- [x] 新增 `dkplayer-compose` 模块，只依赖 `dkplayer-java` 的 `AbstractPlayer` / `PlayerFactory`，内核由使用方注入
+- [x] 新增 `dkplayer-compose` 模块，只依赖 `dkplayer-core` 的 `AbstractPlayer` / `PlayerFactory`，内核由使用方注入
+- [x] `dkplayer-java` 拆成两个模块：新增 `dkplayer-core`（内核抽象，不含 View：`AbstractPlayer`、`AndroidMediaPlayer(Factory)`、`PlayerFactory`、`ProgressManager`、`VideoPreloader`、`L`，包名不变），`dkplayer-java` 只留 View 封装并 `api` 依赖 core；新增 `PlayerConfig` 作为内核层全局配置，`VideoViewManager.setConfig()` 会同步过去；compose、ijk、media3Exo 改为依赖 core
+- [x] 日志可替换：core 新增 `PlayerLogger` 接口和 `PlayerConfig.logger`，`L` 的输出都经过它（默认 logcat）；`VideoViewConfig.Builder` 新增 `setLogger()`；`L.e` / `L.w` 增加带 `Throwable` 的重载
   - `DKPlayerState`：状态持有者，不持有 View；`rememberDKPlayerState()` 负责释放和前后台暂停/恢复
   - `VideoSurface`：TextureView + 缩放（`VideoScale`）+ 旋转；`DKVideoPlayer`：加上默认控制层 `DefaultPlayerControls`
   - `FullscreenEffect`：横屏、隐藏系统栏、返回键

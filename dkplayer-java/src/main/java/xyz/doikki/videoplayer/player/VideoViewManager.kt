@@ -31,7 +31,15 @@ open class VideoViewManager private constructor() {
             if (sConfig == null) {
                 synchronized(VideoViewConfig::class.java) {
                     if (sConfig == null) {
-                        sConfig = config ?: VideoViewConfig.newBuilder().build()
+                        val newConfig = config ?: VideoViewConfig.newBuilder().build()
+                        sConfig = newConfig
+                        // 内核层和 Compose 封装读的是 PlayerConfig，这里同步过去，两边只用配置一次
+                        PlayerConfig.playerFactory = newConfig.mPlayerFactory
+                        PlayerConfig.progressManager = newConfig.mProgressManager
+                        PlayerConfig.isAudioFocusEnabled = newConfig.mEnableAudioFocus
+                        PlayerConfig.isLogEnabled = newConfig.mIsEnableLog
+                        // 没在这里设置的话，保留直接赋给 PlayerConfig.logger 的那个
+                        newConfig.mLogger?.let { PlayerConfig.logger = it }
                     }
                 }
             }

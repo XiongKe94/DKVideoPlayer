@@ -27,6 +27,8 @@ android {
 }
 
 dependencies {
+    // 内核抽象、系统 MediaPlayer、日志，对外传递
+    api(project(":dkplayer-core"))
     compileOnly(libs.androidx.annotation)
 }
 

@@ -11,7 +11,7 @@ import tv.danmaku.ijk.media.player.IMediaPlayer
 import tv.danmaku.ijk.media.player.IjkMediaPlayer
 import tv.danmaku.ijk.media.player.misc.ITrackInfo
 import xyz.doikki.videoplayer.player.AbstractPlayer
-import xyz.doikki.videoplayer.player.VideoViewManager
+import xyz.doikki.videoplayer.player.PlayerConfig
 
 /**
  * 基于 ijkplayer（tv.danmaku.ijk.media.player.IjkMediaPlayer）的播放器实现
@@ -34,7 +34,7 @@ open class IjkPlayer(context: Context) : AbstractPlayer(),
         mMediaPlayer = IjkMediaPlayer()
         // native 日志
         IjkMediaPlayer.native_setLogLevel(
-            if (VideoViewManager.getConfig().mIsEnableLog) IjkMediaPlayer.IJK_LOG_INFO
+            if (PlayerConfig.isLogEnabled) IjkMediaPlayer.IJK_LOG_INFO
             else IjkMediaPlayer.IJK_LOG_SILENT
         )
         setOptions()

@@ -28,8 +28,8 @@ android {
 }
 
 dependencies {
-    // 只依赖播放器抽象（AbstractPlayer / PlayerFactory），具体内核由使用方注入
-    api(project(":dkplayer-java"))
+    // 只依赖内核抽象（AbstractPlayer / PlayerFactory），不带 View 封装；具体内核由使用方注入
+    api(project(":dkplayer-core"))
 
     val composeBom = platform(libs.compose.bom)
     implementation(composeBom)

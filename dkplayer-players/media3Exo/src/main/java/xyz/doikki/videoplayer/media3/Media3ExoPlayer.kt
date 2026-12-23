@@ -19,9 +19,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.TrackSelector
-import androidx.media3.exoplayer.util.EventLogger
 import xyz.doikki.videoplayer.player.AbstractPlayer
-import xyz.doikki.videoplayer.player.VideoViewManager
 
 /**
  * 基于 AndroidX Media3 ExoPlayer 的播放器实现。
@@ -56,9 +54,6 @@ open class Media3ExoPlayer @JvmOverloads constructor(
             .setAnalyticsCollector(DefaultAnalyticsCollector(Clock.DEFAULT))
             .build()
             .also { player ->
-                if (VideoViewManager.getConfig().mIsEnableLog) {
-                    player.addAnalyticsListener(EventLogger("Media3"))
-                }
                 player.addListener(this)
             }
         setOptions()

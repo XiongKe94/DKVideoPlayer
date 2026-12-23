@@ -8,56 +8,27 @@ import android.view.View
 import android.widget.FrameLayout
 import xyz.doikki.videoplayer.controller.ControlWrapper
 import xyz.doikki.videoplayer.player.BaseVideoView
-import xyz.doikki.videoplayer.player.VideoView
+import xyz.doikki.videoplayer.player.PlayerFactory
 import xyz.doikki.videoplayer.player.VideoViewManager
 
 object Utils {
 
     /**
-     * 获取当前的播放核心
+     * 全局配置的播放核心
      */
     @JvmStatic
-    fun getCurrentPlayerFactory(): Any? {
-        val config = VideoViewManager.getConfig()
-        var playerFactory: Any? = null
-        try {
-            val mPlayerFactoryField = config.javaClass.getDeclaredField("mPlayerFactory")
-            mPlayerFactoryField.isAccessible = true
-            playerFactory = mPlayerFactoryField.get(config)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        return playerFactory
+    fun getCurrentPlayerFactory(): PlayerFactory<*> = VideoViewManager.getConfig().mPlayerFactory
+
+    /**
+     * [controlWrapper] 背后的 VideoView 正在使用的播放核心，背后不是 VideoView 时返回 null
+     */
+    @JvmStatic
+    fun getCurrentPlayerFactoryInVideoView(controlWrapper: ControlWrapper): PlayerFactory<*>? {
+        return (controlWrapper.getPlayerControl() as? BaseVideoView<*>)?.getPlayerFactory()
     }
 
     @JvmStatic
-    fun getCurrentPlayerFactoryInVideoView(controlWrapper: ControlWrapper): Any? {
-        var playerFactory: Any? = null
-        try {
-            val mPlayerControlField = controlWrapper.javaClass.getDeclaredField("mPlayerControl")
-            mPlayerControlField.isAccessible = true
-            val playerControl = mPlayerControlField.get(controlWrapper)
-            if (playerControl is VideoView) {
-                playerFactory = getCurrentPlayerFactoryInVideoView(playerControl)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        return playerFactory
-    }
-
-    @JvmStatic
-    fun getCurrentPlayerFactoryInVideoView(videoView: VideoView): Any? {
-        var playerFactory: Any? = null
-        try {
-            val mPlayerFactoryField = videoView.javaClass.superclass.getDeclaredField("mPlayerFactory")
-            mPlayerFactoryField.isAccessible = true
-            playerFactory = mPlayerFactoryField.get(videoView)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        return playerFactory
-    }
+    fun getCurrentPlayerFactoryInVideoView(videoView: BaseVideoView<*>): PlayerFactory<*> = videoView.getPlayerFactory()
 
     /**
      * 将View从父控件中移除
@@ -120,18 +91,12 @@ object Utils {
         if (ContentResolver.SCHEME_FILE == contentUri.scheme) {
             return contentUri.toString()
         }
-        var filePath: String? = null
         val filePathColumn = arrayOf(MediaStore.MediaColumns.DATA, MediaStore.MediaColumns.DISPLAY_NAME)
-        val contentResolver = context.contentResolver
-        val cursor = contentResolver.query(
-            contentUri, filePathColumn, null,
-            null, null
-        )
-        if (cursor != null) {
-            cursor.moveToFirst()
-            filePath = cursor.getString(cursor.getColumnIndex(MediaStore.MediaColumns.DATA))
-            cursor.close()
+        val cursor = context.contentResolver.query(contentUri, filePathColumn, null, null, null)
+            ?: return null
+        return cursor.use {
+            val dataIndex = it.getColumnIndex(MediaStore.MediaColumns.DATA)
+            if (dataIndex >= 0 && it.moveToFirst()) it.getString(dataIndex) else null
         }
-        return filePath
     }
 }

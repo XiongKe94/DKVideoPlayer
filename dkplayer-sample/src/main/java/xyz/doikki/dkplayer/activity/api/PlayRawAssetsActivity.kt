@@ -35,7 +35,7 @@ class PlayRawAssetsActivity : BaseActivity<VideoView>() {
     fun onButtonClick(view: View) {
         val videoView = mVideoView ?: return
         videoView.release()
-        val playerFactory: Any? = Utils.getCurrentPlayerFactoryInVideoView(videoView)
+        val playerFactory = Utils.getCurrentPlayerFactoryInVideoView(videoView)
 
         when (view.id) {
             // Media3、ijk、系统播放器都支持 android.resource 协议

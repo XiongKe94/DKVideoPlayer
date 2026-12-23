@@ -67,7 +67,7 @@ open class DebugInfoView @JvmOverloads constructor(
     protected open fun getCurrentPlayer(): String {
         val player: String
         val controlWrapper = mControlWrapper
-        val playerFactory: Any? =
+        val playerFactory =
             if (controlWrapper != null) Utils.getCurrentPlayerFactoryInVideoView(controlWrapper) else null
         player = if (playerFactory is Media3ExoPlayerFactory) {
             "Media3Exo"

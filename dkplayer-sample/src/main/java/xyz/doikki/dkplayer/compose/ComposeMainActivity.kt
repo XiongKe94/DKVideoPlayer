@@ -131,7 +131,9 @@ private enum class Screen(val title: String, val description: String) {
     Vod("点播", "进度条、倍速、画面比例、静音、循环、全屏、切换内核"),
     Live("直播", "HLS 直播流，不显示进度条"),
     List("列表播放", "LazyColumn 里共用一个播放器，滑出屏幕自动停止"),
-    Short("短视频", "VerticalPager 上下滑动，自定义 UI，支持的内核会预缓存后面的视频")
+    Short("短视频", "VerticalPager 上下滑动，自定义 UI，支持的内核会预缓存后面的视频"),
+    Banner("视频 Banner", "横向轮播，广告和视频混排，滑到视频自动播放，带静音开关"),
+    HorizontalList("横向列表", "LazyRow 里广告和视频混排，滑动停下自动播放，带静音开关")
 }
 
 // 直接用其中一路音视频合流的子播放列表：主播放列表（live.isml/.m3u8）里排在前面的有纯音频流，
@@ -182,6 +184,22 @@ private fun DemoApp() {
         )
 
         Screen.Short -> ShortVideoScreen(
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
+
+        Screen.Banner -> BannerScreen(
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
+
+        Screen.HorizontalList -> HorizontalListScreen(
             kernel = kernel,
             onKernelChange = { kernel = it },
             surfaceType = surfaceType,

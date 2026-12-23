@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import xyz.doikki.videoplayer.player.PlayerFactory
 import xyz.doikki.videoplayer.player.VideoPreloader
 
@@ -18,7 +19,9 @@ import xyz.doikki.videoplayer.player.VideoPreloader
 @Composable
 fun rememberVideoPreloader(playerFactory: PlayerFactory<*>): VideoPreloader? {
     val context = LocalContext.current.applicationContext
-    val preloader = remember(playerFactory) { playerFactory.createPreloader(context) }
+    // 预览里不创建预缓存器（它会打开磁盘缓存）
+    val isPreview = LocalInspectionMode.current
+    val preloader = remember(playerFactory) { if (isPreview) null else playerFactory.createPreloader(context) }
     DisposableEffect(preloader) {
         onDispose { preloader?.release() }
     }

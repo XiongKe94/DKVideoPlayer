@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import xyz.doikki.videoplayer.player.AbstractPlayer
@@ -63,14 +64,16 @@ class DKPlayerState(
     private val progressManager: ProgressManager? = VideoViewManager.getConfig().mProgressManager
 ) {
 
+    private companion object {
+        const val PROGRESS_INTERVAL_MS = 300L
+    }
+
     private val appContext: Context = context.applicationContext ?: context
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    /**
-     * 播放内核工厂。修改后在下一次从 [PlayState.Idle] 开始播放时生效，
-     * 想立即切换内核请先 [release] 再 [start]。
-     */
+    /** 当前的播放内核工厂，用 [switchPlayerFactory] 切换 */
     var playerFactory: PlayerFactory<*> = playerFactory
+        private set
 
     private var player: AbstractPlayer? = null
     /** 所有绑定着的 VideoSurface 的 surface，最后一个是当前出画面的 */
@@ -86,6 +89,9 @@ class DKPlayerState(
     internal var surfaceGeneration: Int by mutableIntStateOf(0)
         private set
     private var isPrepared = false
+
+    /** Android Studio 预览里不创建真正的播放器，内核在预览环境里跑不起来 */
+    internal var isInPreview = false
 
     /** 用户是否希望播放：准备期间调用 [pause] 后，准备完成不会自动开始 */
     private var playWhenReady = true
@@ -344,6 +350,34 @@ class DKPlayerState(
     }
 
     /**
+     * 切换播放内核。
+     *
+     * - 当前有视频（准备中、播放、暂停、出错）：换成新内核后从原来的位置继续，原来是暂停的仍然暂停；
+     *   直播没有进度，会重新拉流；已经播放完成的会从头重播
+     * - 当前没有视频（[PlayState.Idle]）：只记下新内核，下一次 [start] / [play] 时生效。
+     *   这时不会自动开始播放，哪怕之前设置过播放地址
+     *
+     * 传入的就是当前这个工厂实例时什么都不做。
+     */
+    fun switchPlayerFactory(factory: PlayerFactory<*>) {
+        if (factory === playerFactory) return
+        playerFactory = factory
+        if (playState == PlayState.Idle) return
+
+        val p = player
+        val resumePosition = when {
+            playState == PlayState.Completed || duration <= 0 -> 0L
+            p != null && isPrepared && playState != PlayState.Error -> p.getCurrentPosition().coerceAtLeast(0L)
+            else -> maxOf(pendingSeekPosition, currentPosition)
+        }
+        val wasPlayWhenReady = playWhenReady || playState == PlayState.Completed || playState == PlayState.Error
+        release()
+        pendingSeekPosition = resumePosition
+        start()
+        if (!wasPlayWhenReady) pause()
+    }
+
+    /**
      * 释放播放器并回到 [PlayState.Idle]。播放地址会保留，之后可以再次 [start]。
      */
     fun release() {
@@ -383,7 +417,7 @@ class DKPlayerState(
     fun getTcpSpeed(): Long = player?.getTcpSpeed() ?: 0L
 
     private fun startPlay() {
-        if (url.isNullOrEmpty() && assetFileDescriptor == null) return
+        if (isInPreview || (url.isNullOrEmpty() && assetFileDescriptor == null)) return
         log("startPlay url=$url")
         if (pendingSeekPosition <= 0) {
             pendingSeekPosition = progressManager?.getSavedProgress(url) ?: 0L
@@ -488,13 +522,26 @@ class DKPlayerState(
         get() = player != null && isPrepared &&
             (playState == PlayState.Playing || playState == PlayState.Paused || playState == PlayState.Completed)
 
+    /**
+     * 只给 @Preview 用：不经过内核，直接把状态摆成指定的样子，这样控制层的各种状态都能预览。
+     * 不在预览环境里调用没有效果。
+     */
+    internal fun applyPreviewState(
+        playState: PlayState,
+        isBuffering: Boolean = false,
+        currentPosition: Long = 0L,
+        duration: Long = 0L
+    ) {
+        if (!isInPreview) return
+        this.playState = playState
+        this.isBuffering = isBuffering
+        this.currentPosition = currentPosition
+        this.duration = duration
+    }
+
     /** 调试日志，只有 VideoViewConfig 开启 setLogEnabled 时才输出 */
     private fun log(message: String) {
         L.d("DKPlayerState@${Integer.toHexString(hashCode())}: $message")
-    }
-
-    private companion object {
-        const val PROGRESS_INTERVAL_MS = 300L
     }
 }
 
@@ -513,6 +560,7 @@ fun rememberDKPlayerState(
     val state = remember {
         if (playerFactory != null) DKPlayerState(context, playerFactory) else DKPlayerState(context)
     }
+    state.isInPreview = LocalInspectionMode.current
     DisposableEffect(state) {
         onDispose { state.release() }
     }

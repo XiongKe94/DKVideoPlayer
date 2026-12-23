@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.doikki.videoplayer.compose.DKPlayerState
 import xyz.doikki.videoplayer.compose.DKVideoPlayer
@@ -47,7 +48,7 @@ fun PlayerScreen(
     onSurfaceTypeChange: (SurfaceType) -> Unit,
     onBack: () -> Unit
 ) {
-    // 内核只在创建时注入一次，之后切换内核走下面的 playerFactory 赋值
+    // 内核只在创建时注入一次，之后切换内核走下面的 switchPlayerFactory
     val context = LocalContext.current
     val state = rememberDKPlayerState(playerFactory = remember { kernel.createFactory(context) })
     var isFullscreen by remember { mutableStateOf(false) }
@@ -81,9 +82,7 @@ fun PlayerScreen(
                 kernel = kernel,
                 onKernelChange = { newKernel ->
                     onKernelChange(newKernel)
-                    state.playerFactory = newKernel.createFactory(context)
-                    state.release()
-                    state.start()
+                    state.switchPlayerFactory(newKernel.createFactory(context))
                 },
                 scale = scale,
                 onScaleChange = { scale = it },
@@ -209,4 +208,38 @@ private fun VideoScale.label(): String = when (this) {
     VideoScale.Ratio16x9 -> "16:9"
     VideoScale.Ratio4x3 -> "4:3"
     VideoScale.Original -> "原始大小"
+}
+
+@Preview(name = "点播页", showSystemUi = true)
+@Composable
+private fun VodScreenPreview() {
+    DemoTheme {
+        PlayerScreen(
+            title = "点播",
+            url = "",
+            isLive = false,
+            kernel = Kernel.Media3,
+            onKernelChange = {},
+            surfaceType = SurfaceType.Texture,
+            onSurfaceTypeChange = {},
+            onBack = {}
+        )
+    }
+}
+
+@Preview(name = "直播页", showSystemUi = true)
+@Composable
+private fun LiveScreenPreview() {
+    DemoTheme {
+        PlayerScreen(
+            title = "直播",
+            url = "",
+            isLive = true,
+            kernel = Kernel.Ijk,
+            onKernelChange = {},
+            surfaceType = SurfaceType.Surface,
+            onSurfaceTypeChange = {},
+            onBack = {}
+        )
+    }
 }

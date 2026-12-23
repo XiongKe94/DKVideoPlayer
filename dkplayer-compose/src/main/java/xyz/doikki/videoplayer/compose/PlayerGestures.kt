@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
@@ -189,5 +191,18 @@ internal fun GestureFeedbackView(feedback: GestureFeedback, modifier: Modifier =
             gapSize = 0.dp,
             drawStopIndicator = {}
         )
+    }
+}
+
+@Preview(name = "手势提示")
+@Composable
+private fun GestureFeedbackPreview() {
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        GestureFeedbackView(GestureFeedback.Seek(position = 83_000L, duration = 300_000L))
+        GestureFeedbackView(GestureFeedback.Brightness(0.6f))
+        GestureFeedbackView(GestureFeedback.Volume(0.35f))
     }
 }

@@ -2,7 +2,6 @@ package xyz.doikki.dkplayer.compose
 
 import android.content.Intent
 import android.net.Uri
-import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,14 +40,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.bumptech.glide.Glide
+import coil3.compose.AsyncImage
 import xyz.doikki.dkplayer.bean.FeedItem
 import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.DKPlayerState
@@ -90,20 +90,24 @@ fun ShortVideoScreen(
     // 新页面会先按“上一个视频正在播放”渲染一帧，把封面撤掉露出黑屏
     var playingPage by remember { mutableIntStateOf(-1) }
 
-    // 只在翻页停稳后切换，滑动过程中当前视频继续播放；换内核时当前页用新内核重新播放
-    LaunchedEffect(pagerState.settledPage, factory) {
+    // 菜单里换了内核：当前视频换内核接着播，停在图文页时只是记下
+    LaunchedEffect(factory) { state.switchPlayerFactory(factory) }
+
+    // 只在翻页停稳后切换，滑动过程中当前视频继续播放
+    LaunchedEffect(pagerState.settledPage) {
         val page = pagerState.settledPage
         val item = feed.getOrNull(page) ?: return@LaunchedEffect
-        state.playerFactory = factory
-
-        // 只保留接下来几条的预缓存，其余的（包括马上要播放的这条）都取消
-        preloader?.cancelAll()
         state.isLooping = true
         playingPage = page
         val videoUrl = item.videoUrl
         if (videoUrl != null) state.play(videoUrl) else state.release()
+    }
 
-        // 图文页没有视频地址，自然被跳过
+    // 翻页或换内核（预缓存器跟着内核换）之后重新排预缓存：只保留接下来几条，其余的（包括正在播放的这条）都取消。
+    // 图文页没有视频地址，自然被跳过
+    LaunchedEffect(pagerState.settledPage, preloader) {
+        val page = pagerState.settledPage
+        preloader?.cancelAll()
         for (i in 1..PRELOAD_AHEAD) {
             feed.getOrNull(page + i)?.videoUrl?.let { preloader?.preload(it) }
         }
@@ -373,15 +377,26 @@ private fun BoxScope.FeedInfo(
     }
 }
 
-/** 工程里已经有 Glide，图片直接用 ImageView 加载，不再引入别的图片库 */
 @Composable
 private fun NetworkImage(url: String, crop: Boolean, modifier: Modifier = Modifier) {
-    AndroidView(
-        factory = { ImageView(it) },
+    AsyncImage(
+        model = url,
+        contentDescription = null,
         modifier = modifier,
-        update = {
-            it.scaleType = if (crop) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.FIT_CENTER
-            Glide.with(it).load(url).into(it)
-        }
+        contentScale = if (crop) ContentScale.Crop else ContentScale.Fit
     )
+}
+
+@Preview(name = "短视频页", showSystemUi = true)
+@Composable
+private fun ShortVideoScreenPreview() {
+    DemoTheme {
+        ShortVideoScreen(
+            kernel = Kernel.Media3,
+            onKernelChange = {},
+            surfaceType = SurfaceType.Texture,
+            onSurfaceTypeChange = {},
+            onBack = {}
+        )
+    }
 }

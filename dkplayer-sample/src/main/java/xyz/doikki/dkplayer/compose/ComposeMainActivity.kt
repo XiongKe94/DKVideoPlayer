@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
@@ -49,8 +50,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.bumptech.glide.Glide
+import coil3.SingletonImageLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,11 +77,17 @@ class ComposeMainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                DemoApp()
-            }
+            DemoTheme { DemoApp() }
         }
     }
+}
+
+@Composable
+fun DemoTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
+        content = content
+    )
 }
 
 enum class Kernel(val label: String) {
@@ -107,14 +115,14 @@ private fun media3CacheConfig(context: Context): CacheConfig = CacheConfig.build
     })
     .build()
 
-/** 清掉 Media3 的视频缓存（含预缓存）和 Glide 的图片缓存，返回释放的视频缓存字节数 */
+/** 清掉 Media3 的视频缓存（含预缓存）和 Compose demo 的图片缓存（Coil），返回释放的视频缓存字节数 */
 private suspend fun clearDemoCaches(context: Context): Long {
     val appContext = context.applicationContext
     val freed = withContext(Dispatchers.IO) {
-        Glide.get(appContext).clearDiskCache()
+        SingletonImageLoader.get(appContext).diskCache?.clear()
         Media3ExoSourceHelper.getInstance(appContext).clearCache(media3CacheConfig(appContext))
     }
-    Glide.get(appContext).clearMemory()
+    SingletonImageLoader.get(appContext).memoryCache?.clear()
     return freed
 }
 
@@ -358,4 +366,36 @@ private fun MenuSectionTitle(text: String) {
 fun SurfaceType.label(): String = when (this) {
     SurfaceType.Texture -> "TextureView"
     SurfaceType.Surface -> "SurfaceView"
+}
+
+@Preview(name = "首页", showSystemUi = true)
+@Composable
+private fun HomeScreenPreview() {
+    DemoTheme { HomeScreen(onOpen = {}) }
+}
+
+@Preview(name = "切换按钮", showBackground = true)
+@Composable
+private fun PlayerOptionsButtonPreview() {
+    DemoTheme {
+        Column(modifier = Modifier.padding(16.dp)) {
+            PlayerOptionsButton(
+                kernel = Kernel.Media3,
+                onKernelChange = {},
+                surfaceType = SurfaceType.Texture,
+                onSurfaceTypeChange = {}
+            )
+            PlayerOptionsButton(
+                kernel = Kernel.System,
+                onKernelChange = {},
+                surfaceType = SurfaceType.Surface,
+                onSurfaceTypeChange = {},
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .background(Color.Black)
+                    .padding(8.dp),
+                onDarkBackground = true
+            )
+        }
+    }
 }

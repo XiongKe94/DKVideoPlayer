@@ -1,5 +1,6 @@
 package xyz.doikki.videoplayer.compose
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.animation.AnimatedVisibility
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,10 +48,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 private const val AUTO_HIDE_DELAY_MS = 4000L
 private val Scrim = Color.Black.copy(alpha = 0.55f)
@@ -441,3 +444,73 @@ fun formatTime(millis: Long): String {
         String.format(Locale.US, "%02d:%02d", minutes, seconds)
     }
 }
+
+/** 预览用：把播放器摆成 [playState] 对应的状态，再套上默认控制层 */
+@SuppressLint("RememberReturnType")
+@Composable
+private fun ControlsPreview(
+    playState: PlayState,
+    isBuffering: Boolean = false,
+    isLive: Boolean = false,
+    isFullscreen: Boolean = false
+) {
+    val state = rememberDKPlayerState()
+    remember(state) {
+        state.applyPreviewState(
+            playState = playState,
+            isBuffering = isBuffering,
+            currentPosition = if (isLive) 0L else 83_000L,
+            duration = if (isLive) 0L else 300_000L
+        )
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 9f)
+            .background(Color.DarkGray)
+    ) {
+        DefaultPlayerControls(
+            state = state,
+            title = "视频标题",
+            isLive = isLive,
+            isFullscreen = isFullscreen,
+            onFullscreenChange = {}
+        )
+    }
+}
+
+@Preview(name = "未开始", widthDp = 360)
+@Composable
+private fun ControlsIdlePreview() = ControlsPreview(PlayState.Idle)
+
+@Preview(name = "准备中", widthDp = 360)
+@Composable
+private fun ControlsPreparingPreview() = ControlsPreview(PlayState.Preparing)
+
+@Preview(name = "播放中", widthDp = 360)
+@Composable
+private fun ControlsPlayingPreview() = ControlsPreview(PlayState.Playing)
+
+@Preview(name = "暂停", widthDp = 360)
+@Composable
+private fun ControlsPausedPreview() = ControlsPreview(PlayState.Paused)
+
+@Preview(name = "缓冲中", widthDp = 360)
+@Composable
+private fun ControlsBufferingPreview() = ControlsPreview(PlayState.Playing, isBuffering = true)
+
+@Preview(name = "出错", widthDp = 360)
+@Composable
+private fun ControlsErrorPreview() = ControlsPreview(PlayState.Error)
+
+@Preview(name = "播放完成", widthDp = 360)
+@Composable
+private fun ControlsCompletedPreview() = ControlsPreview(PlayState.Completed)
+
+@Preview(name = "直播", widthDp = 360)
+@Composable
+private fun ControlsLivePreview() = ControlsPreview(PlayState.Playing, isLive = true)
+
+@Preview(name = "全屏播放中", widthDp = 720)
+@Composable
+private fun ControlsFullscreenPreview() = ControlsPreview(PlayState.Playing, isFullscreen = true)

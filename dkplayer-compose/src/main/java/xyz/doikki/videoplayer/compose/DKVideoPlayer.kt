@@ -3,10 +3,13 @@ package xyz.doikki.videoplayer.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * 开箱即用的播放器：黑色背景 + [VideoSurface] + 控制层。
@@ -53,4 +56,29 @@ fun DKVideoPlayer(
         VideoSurface(state = state, modifier = Modifier.fillMaxSize(), scale = scale, surfaceType = surfaceType)
         controls()
     }
+}
+
+@Preview(name = "播放器（未开始）", widthDp = 360)
+@Composable
+private fun DKVideoPlayerPreview() {
+    DKVideoPlayer(
+        state = rememberDKPlayerState(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(16f / 9f),
+        title = "视频标题",
+        onFullscreenChange = {}
+    )
+}
+
+@Preview(name = "播放器（全屏）", widthDp = 720, heightDp = 360)
+@Composable
+private fun DKVideoPlayerFullscreenPreview() {
+    DKVideoPlayer(
+        state = rememberDKPlayerState(),
+        modifier = Modifier.fillMaxSize(),
+        title = "视频标题",
+        isFullscreen = true,
+        onFullscreenChange = {}
+    )
 }

@@ -29,7 +29,6 @@ import xyz.doikki.videoplayer.compose.DKVideoPlayer
 import xyz.doikki.videoplayer.compose.FullscreenEffect
 import xyz.doikki.videoplayer.compose.SurfaceType
 import xyz.doikki.videoplayer.compose.rememberDKPlayerState
-import java.io.IOException
 
 private const val ASSET_NAME = "test.mp4"
 
@@ -43,7 +42,7 @@ private enum class LocalSource(val label: String) {
  * 播放本地视频。raw 和 assets 对应 View demo 的 PlayRawAssetsActivity，用的是同一份资源。
  *
  * - raw：`android.resource://包名/资源id`，三种内核都支持
- * - assets：Media3 用 `file:///android_asset/文件名`；ijk 和系统播放器不认这个地址，要传 AssetFileDescriptor
+ * - assets：Media3 用 `file:///android_asset/文件名`；ijk 和系统播放器不认这个地址，用 `setAsset(文件名)`
  * - 相册：用系统照片选择器选一个视频，拿到 `content://` 地址直接播放，不需要申请存储权限
  */
 @Composable
@@ -94,11 +93,9 @@ fun LocalVideoScreen(
                 url
             }
 
-            else -> try {
-                state.setAssetFileDescriptor(context.assets.openFd(ASSET_NAME))
-                "AssetFileDescriptor(assets/$ASSET_NAME)"
-            } catch (e: IOException) {
-                "打开 assets/$ASSET_NAME 失败：${e.message}"
+            else -> {
+                state.setAsset(ASSET_NAME)
+                "assets/$ASSET_NAME"
             }
         }
         state.start()

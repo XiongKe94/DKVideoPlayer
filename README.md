@@ -146,7 +146,7 @@ fun PlayerScreen(url: String) {
 - **自定义 UI**：给 `DKVideoPlayer` 传 `controls = { ... }` 替换默认控制层，或者只用 `VideoSurface(player)` 自己叠 UI
 - **列表播放**：整个列表共用一个 `DKPlayerState`，在哪一项里放 `DKVideoPlayer`，画面就出在哪一项，参考示例的 `ListScreen`（里面还演示了滑动停下后自动播放第一个完整露出的视频）
 - **Banner / 横向列表**：示例的 `BannerScreen`（`HorizontalPager` 轮播）和 `HorizontalListScreen`（`LazyRow`）里图片广告和视频混排，滑到视频自动播放，没有控制层、不能暂停；视频右上角的静音开关对整页生效，每次进入页面默认静音
-- **本地视频**：示例的 `LocalVideoScreen` 演示三种来源。raw 用 `android.resource://包名/资源id`；assets 在 Media3 下用 `file:///android_asset/文件名`，ijk 和系统播放器用 `player.setAssetFileDescriptor(fd)`；相册用系统照片选择器拿到 `content://` 地址后直接 `play()`，不需要存储权限
+- **本地视频**：示例的 `LocalVideoScreen` 演示三种来源。raw 用 `android.resource://包名/资源id`；assets 在 Media3 下用 `file:///android_asset/文件名`，ijk 和系统播放器用 `player.setAsset("文件名")`（文件由播放器状态自己打开和关闭）；相册用系统照片选择器拿到 `content://` 地址后直接 `play()`，不需要存储权限
 - **全屏**：Activity 需要声明 `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"`，否则横竖屏切换会重建 Activity，播放器状态会丢失
 - **短视频 / 预缓存**：示例的 `ShortVideoScreen` 用 `VerticalPager` 实现上下滑动；预缓存用 `rememberVideoPreloader(factory)`，然后 `preloader?.preload(url)`。内核不支持时它返回 null，调用处不用区分内核
 - **混排信息流**：示例的短视频页数据在 `assets/short_feed_data`，混有竖屏视频（铺满）、横屏视频（居中不铺满）、广告和图文，按 `FeedItem.type` 分别渲染，停在图文页时会释放播放器。
@@ -196,15 +196,46 @@ Compose demo 的列表播放页标题栏右侧、短视频页右上角有一个�
 
 示例工程的 release 包开启了 `isMinifyEnabled` 和 `isShrinkResources`，已验证混淆后 ijk 相关类仍被保留、so 可以正常加载。
 
-## ijk 格式支持
+## 内核对比：ijk 和 Media3
 
-当前 so 未重新配置 FFmpeg 的编解码器，支持情况与原版一致：
+默认用 Media3，ijk 留给低延迟直播、RTSP 和片源不规范的场景。两个内核可以同时引入，运行时切换。
 
-- **支持**：H.264、HEVC、VP8/VP9、MPEG-4；AAC、MP3、FLAC、Opus；MP4/MOV、FLV、MKV/WebM、AVI、HLS（含 TS 分片）；HTTP/HTTPS、RTMP、RTSP、concat
-- **不支持**：DASH（.mpd）；AC3/EAC3/DTS 音频；MPEG-2、MJPEG、WMV/VC-1；PCM/WAV、Ogg/Vorbis；字幕解码（SRT/ASS/WebVTT）；`subfile` 协议
-- **ABI**：只提供 `arm64-v8a` 和 `x86_64`，不再包含 32 位 so
+### 格式支持
 
-需要上述格式时，请改用 Media3 播放器（硬解，支持范围取决于设备），或者自行编译 ijk 的 so。
+按仓库当前的配置：ijk 是自带的精简版 FFmpeg so，Media3 是 `media3-exoplayer` 加 `hls`、`dash`、`rtsp`、`datasource-rtmp` 四个模块。
+
+| | ijk | Media3 |
+|---|---|---|
+| 封装 | MP4/MOV、FLV、MKV/WebM、AVI、TS、MP3、AAC、FLAC | 左边这些，再加 Ogg、WAV、AMR、PS、AC3/AC4 裸流 |
+| 视频解码 | H.264、HEVC、VP8、VP9、MPEG-4、FLV1（软解） | H.264、HEVC、VP8、VP9、MPEG-4、H.263，新机型还有 AV1（硬解，取决于设备） |
+| 音频解码 | AAC、MP3、FLAC、Opus | AAC、MP3、FLAC、Opus、Vorbis、PCM、AMR；AC3/EAC3/DTS 取决于设备 |
+| 流媒体和协议 | HLS（含 TS 分片）、RTMP、RTSP、HTTP/HTTPS、concat | HLS、DASH、RTMP、RTSP、HTTP/HTTPS |
+| 字幕 | 不支持 | SRT、WebVTT、TTML、SSA/ASS、CEA-608/708 |
+| DRM | 不支持 | Widevine 等 |
+
+- **ijk 不支持**：DASH（.mpd）；AC3/EAC3/DTS 音频；AV1、MPEG-2、MJPEG、WMV/VC-1；PCM/WAV、Ogg/Vorbis（MKV、AVI 里带这些音轨的视频会没有声音）；字幕解码；`subfile` 协议。需要这些格式时改用 Media3，或者按 `other/module-lite.sh` 改配置后自行编译 so
+- **ijk 的 ABI**：只提供 `arm64-v8a` 和 `x86_64`，不包含 32 位 so
+- **Media3 未引入的扩展**：解码扩展（ffmpeg 音频、av1、vp9、opus、flac、iamf、mpegh）、SmoothStreaming、MIDI。上表不包含它们；引入解码扩展后可以补上 AC3/DTS 等音频的软解和老机型的 AV1
+
+### 优缺点
+
+| | ijk | Media3 |
+|---|---|---|
+| 优势 | 软解不挑机型，同一个文件在所有设备上表现一致；缓冲、追帧、丢帧可以细调，RTMP / HTTP-FLV 延迟能压得很低；RTSP 支持的传输方式和编码更宽；对时间戳错乱、头信息不规范的流容错好；缺格式可以改编译脚本重编 so；支持 concat 分段拼接 | Google 持续维护，跟进新系统和新编码；硬解起播快、省电，4K、HDR、高帧率都扛得住；自适应码率、字幕、多音轨、DRM、缓存、预加载、播放列表无缝切换都是现成的；纯 Kotlin/Java，数据源、加载策略、渲染器都能替换，可以断点调试；按模块引入，基础包体积小 |
+| 缺点 | 官方基本停更，新系统的适配要自己重编；每个 ABI 多约 7MB 的 so；软解耗电、发热，4K 和高码率容易掉帧；没有字幕、DRM、DASH 和自适应码率，多音轨切换弱；崩溃在 native 层，不好排查 | 依赖设备的解码器，同一个文件在不同机型上结果可能不同；低延迟直播不如 ijk，RTMP 延迟不好控；RTSP 支持的编码和传输方式有限；对不规范的流更严格，可能直接报错；版本迭代快，API 偶尔会变 |
+
+### 按场景选择
+
+| 场景 | 选 | 原因 |
+|---|---|---|
+| 点播（MP4、HLS、DASH） | Media3 | 自适应码率、缓存、预加载齐全 |
+| 短视频列表 | Media3 | 硬解起播快、省电，支持预缓存 |
+| 需要字幕、多音轨、DRM | Media3 | ijk 都不支持 |
+| 4K、HDR、高码率 | Media3 | 软解会发热掉帧 |
+| RTMP / HTTP-FLV 低延迟直播 | ijk | 缓冲和追帧可以细调 |
+| RTSP 摄像头、监控 | ijk | 传输方式和编码支持更宽 |
+| 片源来路不明（用户上传、老格式、不规范的流） | ijk | 软解不挑机型，容错好 |
+| 硬解有问题的机型 | ijk 兜底 | Media3 在这些设备上可能黑屏或花屏 |
 
 ## 构建
 

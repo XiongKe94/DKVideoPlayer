@@ -100,7 +100,10 @@ class DKPlayerState(
     private var pendingSeekPosition = 0L
 
     private var headers: Map<String, String>? = null
-    private var assetFileDescriptor: AssetFileDescriptor? = null
+    private var assetPath: String? = null
+
+    /** 当前播放器正在用的 assets 文件，每次准备播放时按 [assetPath] 打开，播放器释放时关闭 */
+    private var openedAsset: AssetFileDescriptor? = null
 
     private val audioFocus: AudioFocusController? =
         if (enableAudioFocus) AudioFocusController(appContext, this) else null
@@ -258,17 +261,21 @@ class DKPlayerState(
      * 如果正在播放别的视频，请先 [release]，或者直接用 [play]。
      */
     fun setUrl(url: String, headers: Map<String, String>? = null) {
-        closeAssetFileDescriptor()
+        assetPath = null
         this.url = url
         this.headers = headers
     }
 
-    /** 播放 assets 里的文件。Media3 内核不支持，它请用 `file:///android_asset/xxx` 地址 */
-    fun setAssetFileDescriptor(fd: AssetFileDescriptor) {
-        closeAssetFileDescriptor()
+    /**
+     * 播放 assets 里的文件，[path] 是相对 assets 目录的路径（如 `test.mp4`）。和 [setUrl] 一样只是记录，调用 [start] 才开始播放。
+     *
+     * 文件由这里打开和关闭，调用方不用管；重播、出错重试、换内核时会重新打开。
+     * Media3 内核不支持这种方式，它请用 `setUrl("file:///android_asset/xxx")`。
+     */
+    fun setAsset(path: String) {
         url = null
         headers = null
-        assetFileDescriptor = fd
+        assetPath = path
     }
 
     /** 停掉当前视频，换成 [url] 并开始播放 */
@@ -394,6 +401,7 @@ class DKPlayerState(
             p.release()
             player = null
         }
+        closeOpenedAsset()
         // 旧的 surface 不再复用，VideoSurface 会重建出新的再绑定过来
         surfaces.clear()
         surfaceGeneration++
@@ -417,8 +425,8 @@ class DKPlayerState(
     fun getTcpSpeed(): Long = player?.getTcpSpeed() ?: 0L
 
     private fun startPlay() {
-        if (isInPreview || (url.isNullOrEmpty() && assetFileDescriptor == null)) return
-        log("startPlay url=$url")
+        if (isInPreview || (url.isNullOrEmpty() && assetPath.isNullOrEmpty())) return
+        log("startPlay url=$url asset=$assetPath")
         if (pendingSeekPosition <= 0) {
             pendingSeekPosition = progressManager?.getSavedProgress(url) ?: 0L
         }
@@ -441,10 +449,23 @@ class DKPlayerState(
         isPrepared = false
         isBuffering = false
         updatePlayState(PlayState.Preparing)
-        val fd = assetFileDescriptor
+        // 重播时上一次打开的还在，有的内核已经把它关了不能再用，每次都重新打开
+        closeOpenedAsset()
+        val currentAsset = assetPath
         val currentUrl = url
         when {
-            fd != null -> p.setDataSource(fd)
+            !currentAsset.isNullOrEmpty() -> {
+                val fd = try {
+                    appContext.assets.openFd(currentAsset)
+                } catch (e: IOException) {
+                    L.e("open asset failed: $currentAsset", e)
+                    updatePlayState(PlayState.Error)
+                    return
+                }
+                openedAsset = fd
+                p.setDataSource(fd)
+            }
+
             !currentUrl.isNullOrEmpty() -> p.setDataSource(currentUrl, headers)
             else -> {
                 updatePlayState(PlayState.Error)
@@ -470,13 +491,13 @@ class DKPlayerState(
         if (newState == PlayState.Playing) mainHandler.post(progressTicker)
     }
 
-    private fun closeAssetFileDescriptor() {
+    private fun closeOpenedAsset() {
         try {
-            assetFileDescriptor?.close()
+            openedAsset?.close()
         } catch (e: IOException) {
-            e.printStackTrace()
+            L.e("close asset failed", e)
         }
-        assetFileDescriptor = null
+        openedAsset = null
     }
 
     /** 音频焦点被抢走或恢复时临时调整音量，不改变 [isMuted] */

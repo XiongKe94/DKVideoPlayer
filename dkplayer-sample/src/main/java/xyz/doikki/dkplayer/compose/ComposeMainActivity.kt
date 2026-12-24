@@ -131,6 +131,7 @@ private enum class Screen(val title: String, val description: String) {
     Home("DKPlayer Compose", ""),
     Vod("点播", "进度条、倍速、画面比例、静音、循环、全屏、切换内核"),
     Live("直播", "HLS 直播流，不显示进度条"),
+    Local("本地视频", "播放 raw、assets 里的视频，或者从系统相册选一个"),
     List("列表播放", "LazyColumn 里共用一个播放器，滑出屏幕自动停止"),
     Short("短视频", "VerticalPager 上下滑动，自定义 UI，支持的内核会预缓存后面的视频"),
     Banner("视频 Banner", "横向轮播，广告和视频混排，滑到视频自动播放，带静音开关"),
@@ -169,6 +170,14 @@ private fun DemoApp() {
             title = Screen.Live.title,
             url = LIVE_URL,
             isLive = true,
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
+
+        Screen.Local -> LocalVideoScreen(
             kernel = kernel,
             onKernelChange = { kernel = it },
             surfaceType = surfaceType,

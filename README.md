@@ -146,6 +146,7 @@ fun PlayerScreen(url: String) {
 - **自定义 UI**：给 `DKVideoPlayer` 传 `controls = { ... }` 替换默认控制层，或者只用 `VideoSurface(player)` 自己叠 UI
 - **列表播放**：整个列表共用一个 `DKPlayerState`，在哪一项里放 `DKVideoPlayer`，画面就出在哪一项，参考示例的 `ListScreen`（里面还演示了滑动停下后自动播放第一个完整露出的视频）
 - **Banner / 横向列表**：示例的 `BannerScreen`（`HorizontalPager` 轮播）和 `HorizontalListScreen`（`LazyRow`）里图片广告和视频混排，滑到视频自动播放，没有控制层、不能暂停；视频右上角的静音开关对整页生效，每次进入页面默认静音
+- **本地视频**：示例的 `LocalVideoScreen` 演示三种来源。raw 用 `android.resource://包名/资源id`；assets 在 Media3 下用 `file:///android_asset/文件名`，ijk 和系统播放器用 `player.setAssetFileDescriptor(fd)`；相册用系统照片选择器拿到 `content://` 地址后直接 `play()`，不需要存储权限
 - **全屏**：Activity 需要声明 `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"`，否则横竖屏切换会重建 Activity，播放器状态会丢失
 - **短视频 / 预缓存**：示例的 `ShortVideoScreen` 用 `VerticalPager` 实现上下滑动；预缓存用 `rememberVideoPreloader(factory)`，然后 `preloader?.preload(url)`。内核不支持时它返回 null，调用处不用区分内核
 - **混排信息流**：示例的短视频页数据在 `assets/short_feed_data`，混有竖屏视频（铺满）、横屏视频（居中不铺满）、广告和图文，按 `FeedItem.type` 分别渲染，停在图文页时会释放播放器。

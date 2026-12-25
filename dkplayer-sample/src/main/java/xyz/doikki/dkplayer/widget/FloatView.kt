@@ -18,7 +18,12 @@ import kotlin.math.abs
  * Created by Doikki on 2017/6/8.
  */
 @SuppressLint("ViewConstructor")
-open class FloatView(context: Context, x: Int, y: Int) : FrameLayout(context) {
+open class FloatView(
+    context: Context,
+    x: Int,
+    y: Int,
+    private val animated: Boolean = true
+) : FrameLayout(context) {
 
     private var mWindowManager: WindowManager? = null
     private lateinit var mParams: WindowManager.LayoutParams
@@ -51,7 +56,7 @@ open class FloatView(context: Context, x: Int, y: Int) : FrameLayout(context) {
         // 设置图片格式，效果为背景透明
         mParams.format = PixelFormat.TRANSLUCENT
         mParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-        mParams.windowAnimations = R.style.FloatWindowAnimation
+        if (animated) mParams.windowAnimations = R.style.FloatWindowAnimation
         mParams.gravity = Gravity.START or Gravity.TOP // 调整悬浮窗口至右下角
         // 设置悬浮窗口长宽数据
         val width = PlayerUtils.dp2px(context, 250f)

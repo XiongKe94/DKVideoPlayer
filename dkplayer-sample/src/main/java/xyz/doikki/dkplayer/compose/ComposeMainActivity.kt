@@ -40,6 +40,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -133,6 +134,7 @@ private enum class Screen(val title: String, val description: String) {
     Live("直播", "HLS 直播流，不显示进度条"),
     Local("本地视频", "播放 raw、assets 里的视频，或者从系统相册选一个"),
     List("列表播放", "LazyColumn 里共用一个播放器，滑出屏幕自动停止"),
+    FloatList("列表悬浮窗", "正在播放的那一项滑出屏幕后，换到可拖动的系统悬浮窗里接着播"),
     Short("短视频", "VerticalPager 上下滑动，自定义 UI，支持的内核会预缓存后面的视频"),
     Banner("视频 Banner", "横向轮播，广告和视频混排，滑到视频自动播放，带静音开关"),
     HorizontalList("横向列表", "LazyRow 里广告和视频混排，滑动停下自动播放，带静音开关")
@@ -151,6 +153,11 @@ private fun DemoApp() {
     val backToHome = { screen = Screen.Home }
 
     BackHandler(enabled = screen != Screen.Home, onBack = backToHome)
+
+    // 点了悬浮窗上的全屏：不在列表悬浮窗页就先切过去
+    LaunchedEffect(FloatPlayerManager.fullscreenPending) {
+        if (FloatPlayerManager.fullscreenPending) screen = Screen.FloatList
+    }
 
     when (screen) {
         Screen.Home -> HomeScreen(onOpen = { screen = it })
@@ -186,6 +193,14 @@ private fun DemoApp() {
         )
 
         Screen.List -> ListScreen(
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
+
+        Screen.FloatList -> FloatListScreen(
             kernel = kernel,
             onKernelChange = { kernel = it },
             surfaceType = surfaceType,

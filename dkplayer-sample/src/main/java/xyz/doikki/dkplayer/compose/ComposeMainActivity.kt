@@ -133,6 +133,7 @@ private enum class Screen(val title: String, val description: String) {
     Vod("点播", "进度条、倍速、画面比例、静音、循环、全屏、切换内核"),
     Live("直播", "HLS 直播流，不显示进度条"),
     Local("本地视频", "播放 raw、assets 里的视频，或者从系统相册选一个"),
+    Multi("多视频播放", "一个页面放多个播放器，各播各的，互不打断"),
     List("列表播放", "LazyColumn 里共用一个播放器，滑出屏幕自动停止"),
     FloatList("列表悬浮窗", "正在播放的那一项滑出屏幕后，换到可拖动的系统悬浮窗里接着播"),
     Short("短视频", "VerticalPager 上下滑动，自定义 UI，支持的内核会预缓存后面的视频"),
@@ -185,6 +186,14 @@ private fun DemoApp() {
         )
 
         Screen.Local -> LocalVideoScreen(
+            kernel = kernel,
+            onKernelChange = { kernel = it },
+            surfaceType = surfaceType,
+            onSurfaceTypeChange = { surfaceType = it },
+            onBack = backToHome
+        )
+
+        Screen.Multi -> MultiPlayerScreen(
             kernel = kernel,
             onKernelChange = { kernel = it },
             surfaceType = surfaceType,

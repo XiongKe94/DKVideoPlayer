@@ -571,15 +571,21 @@ class DKPlayerState(
  *
  * @param playerFactory 播放内核，不传则用 [PlayerConfig] 的全局配置
  * @param pauseOnBackground 页面不可见（ON_PAUSE）时自动暂停，回来后如果之前在播放则自动继续
+ * @param enableAudioFocus 是否管理音频焦点；同一个页面要同时播放多个视频时必须传 false，否则它们会互相抢焦点
  */
 @Composable
 fun rememberDKPlayerState(
     playerFactory: PlayerFactory<*>? = null,
-    pauseOnBackground: Boolean = true
+    pauseOnBackground: Boolean = true,
+    enableAudioFocus: Boolean = PlayerConfig.isAudioFocusEnabled
 ): DKPlayerState {
     val context = LocalContext.current.applicationContext
     val state = remember {
-        if (playerFactory != null) DKPlayerState(context, playerFactory) else DKPlayerState(context)
+        DKPlayerState(
+            context = context,
+            playerFactory = playerFactory ?: PlayerConfig.playerFactory,
+            enableAudioFocus = enableAudioFocus
+        )
     }
     state.isInPreview = LocalInspectionMode.current
     DisposableEffect(state) {

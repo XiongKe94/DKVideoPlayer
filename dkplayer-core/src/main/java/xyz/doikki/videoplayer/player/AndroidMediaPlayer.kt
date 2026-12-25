@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.res.AssetFileDescriptor
 import android.media.AudioManager
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Build
 import android.view.Surface
 import android.view.SurfaceHolder
+import xyz.doikki.videoplayer.util.toTryUri
 
 /**
  * 封装系统的MediaPlayer，不推荐，系统的MediaPlayer兼容性较差，建议使用IjkPlayer或者ExoPlayer
@@ -40,7 +40,12 @@ open class AndroidMediaPlayer(context: Context) : AbstractPlayer(), MediaPlayer.
 
     override fun setDataSource(path: String, headers: Map<String, String>?) {
         try {
-            mMediaPlayer!!.setDataSource(mAppContext, Uri.parse(path), headers)
+            val uri = path.toTryUri()
+            if (uri == null) {
+                mPlayerEventListener?.onError()
+                return
+            }
+            mMediaPlayer!!.setDataSource(mAppContext, uri, headers)
         } catch (e: Exception) {
             mPlayerEventListener?.onError()
         }

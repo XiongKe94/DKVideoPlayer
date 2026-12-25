@@ -1,7 +1,6 @@
 package xyz.doikki.dkplayer.activity.pip
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -9,6 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.core.net.toUri
 import com.bumptech.glide.Glide
 import xyz.doikki.dkplayer.R
 import xyz.doikki.dkplayer.activity.BaseActivity
@@ -82,7 +82,7 @@ class PIPActivity : BaseActivity<VideoView>() {
 
     fun startFloatWindow(view: View?) {
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
-            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri())
             @Suppress("DEPRECATION")
             startActivityForResult(intent, 10000)
         } else {

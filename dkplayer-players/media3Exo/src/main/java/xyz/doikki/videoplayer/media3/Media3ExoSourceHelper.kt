@@ -25,6 +25,7 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import xyz.doikki.videoplayer.util.toTryUri
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
@@ -57,7 +58,7 @@ class Media3ExoSourceHelperImpl(private val appContext: Context) {
         isCache: Boolean = false,
         cacheConfig: CacheConfig? = null
     ): MediaSource {
-        val contentUri = Uri.parse(uri)
+        val contentUri = uri.toTryUri() ?: Uri.EMPTY
         when (contentUri.scheme) {
             "rtmp" -> {
                 return ProgressiveMediaSource.Factory(RtmpDataSource.Factory())

@@ -1,12 +1,12 @@
 package xyz.doikki.videoplayer.media3
 
 import android.content.Context
-import android.net.Uri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.cache.CacheWriter
 import xyz.doikki.videoplayer.player.VideoPreloader
 import xyz.doikki.videoplayer.util.L
+import xyz.doikki.videoplayer.util.toTryUri
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
@@ -68,7 +68,7 @@ class Media3VideoPreloader @JvmOverloads constructor(
     }
 
     private fun isSupported(url: String): Boolean {
-        val scheme = Uri.parse(url).scheme?.lowercase()
+        val scheme = url.toTryUri()?.scheme?.lowercase()
         if (scheme != "http" && scheme != "https") return false
         val lower = url.lowercase()
         return !lower.contains(".m3u8") && !lower.contains(".mpd")

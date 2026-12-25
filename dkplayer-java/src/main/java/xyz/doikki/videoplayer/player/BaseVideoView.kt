@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.res.AssetFileDescriptor
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.net.Uri
 import android.os.Parcelable
 import android.text.TextUtils
 import android.util.AttributeSet
@@ -22,6 +21,7 @@ import xyz.doikki.videoplayer.render.IRenderView
 import xyz.doikki.videoplayer.render.RenderViewFactory
 import xyz.doikki.videoplayer.util.L
 import xyz.doikki.videoplayer.util.PlayerUtils
+import xyz.doikki.videoplayer.util.toTryUri
 import java.io.IOException
 
 /**
@@ -243,7 +243,7 @@ open class BaseVideoView<P : AbstractPlayer> @JvmOverloads constructor(
         if (mAssetFileDescriptor != null) {
             return true
         } else if (!TextUtils.isEmpty(mUrl)) {
-            val uri = Uri.parse(mUrl)
+            val uri = mUrl.toTryUri() ?: return false
             return ContentResolver.SCHEME_ANDROID_RESOURCE == uri.scheme
                     || ContentResolver.SCHEME_FILE == uri.scheme
                     || "rawresource" == uri.scheme

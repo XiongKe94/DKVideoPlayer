@@ -1,7 +1,6 @@
 package xyz.doikki.dkplayer.compose
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import xyz.doikki.dkplayer.bean.FeedItem
 import xyz.doikki.dkplayer.util.DataUtil
@@ -259,7 +259,7 @@ private fun VideoPage(item: FeedItem, state: DKPlayerState, isCurrent: Boolean, 
                         .background(Color(0xFF2F6BFF))
                         .clickable {
                             item.adUrl?.let { url ->
-                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
                             }
                         }
                         .padding(vertical = 11.dp)

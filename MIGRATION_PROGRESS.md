@@ -73,7 +73,7 @@
   - API 26 上退出全屏转回竖屏后 Compose 里的 WindowInsets 还是横屏的值，`FullscreenEffect` 在方向变化 500ms 后补一次 `requestApplyInsets()`
   - 无界面模拟器要加 `-no-audio`，否则播放线程卡在音频初始化，所有内核都一直缓冲
 - [x] 滑动手势（2026-12-23，`PlayerGestures.kt`）：横向快进 / 快退（滑满宽度 = 120 秒，松手才 seek）、左半边调窗口亮度、右半边调媒体音量；`gesturesEnabled` 默认等于 `isFullscreen`，因为非全屏时上下滑会和页面滚动冲突；全屏时忽略从屏幕边缘 24dp 内开始的滑动；离开播放器时恢复窗口原来的亮度。模拟器上三种手势均已验证
-- [ ] 未做：小窗、弹幕等 `dkplayer-ui` 里的高级组件；视频旋转（ijk 上报 rotation）只写了实现，没有找到带旋转信息的片源验证
+- [ ] 未做：小窗等 `dkplayer-ui` 里的高级组件（弹幕已于 2026-12-25 补上，见下文）；视频旋转（ijk 上报 rotation）只写了实现，没有找到带旋转信息的片源验证
 
 ## 短视频与预缓存（2026-12-23）
 - [x] 核心模块新增 `VideoPreloader` 接口和 `PlayerFactory.createPreloader(context)`（默认返回 null）
@@ -127,3 +127,14 @@
 - Coil 固定在 3.4.0：它依赖的 kotlin-stdlib 正好是 2.3.21。3.5.0 起会把 stdlib 抬到 2.4.x，3.7.0 是 2.5.0，工程的 Kotlin 2.3.21 直接编译不过。升 Kotlin 之前不要升 Coil
 - 真机（API 36）验证：列表页封面正常显示，短视频页翻页正常，无崩溃；图文页的图片没有单独确认
 
+
+## Compose 弹幕（2026-12-25）
+- `dkplayer-compose` 新增纯 Compose 的滚动弹幕，不依赖 DanmakuFlameMaster：`DanmakuState`（状态，不持有 View）、`DanmakuItem`、`DanmakuLayer`（`Canvas` + `withFrameNanos`，每帧只重画不重组）
+  - 随发随显，没有时间轴，不跟播放位置对齐；绑定 `DKPlayerState` 的 `DanmakuLayer` 只在 `Playing` 时滚动，`Completed` / `Idle` 时清空
+  - 只有从右往左滚动一种；支持描边、外框、圆角背景、文字前的小图。顶部 / 底部固定弹幕、点击、按时间轴加载都没做
+  - 分行：优先放进不会追尾的行，都排满时按 `allowOverlap` 叠到最空的一行或丢弃
+  - 运行时可调：`speed`（倍率，作用在弹幕自己的时钟上，改的时候屏幕上的弹幕不会跳）、`alpha`、`displayArea`（占播放器高度的比例）、`maxLines`、`allowOverlap`、`isVisible`
+- `DKVideoPlayer` 新增 `overlay` 插槽，位于画面之上、控制层之下
+- 示例新增 `DanmakuScreen`（首页“弹幕”）：功能对应 View demo 的 `DanmakuActivity`，另加速度、显示区域、重叠开关、不透明度
+- 真机（SOG04，Android 12，60Hz，Media3 + TextureView，debug 包）验证：滚动、发送普通 / 自定义弹幕、隐藏、暂停时停住、播完清空、全屏、调速度 / 区域 / 透明度都正常；`gfxinfo` 5 秒约 303 帧，90 分位 18ms，和隐藏弹幕时一样
+- [ ] 未验证：ijk / 系统内核、SurfaceView 下的弹幕层；release 包；`maxLines`

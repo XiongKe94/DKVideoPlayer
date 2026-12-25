@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
  * @param onFullscreenChange 传 null 则不显示全屏按钮
  * @param gesturesEnabled 滑动手势（快进、亮度、音量），默认只在全屏时启用，见 [DefaultPlayerControls]
  * @param cover 还没开始播放时显示的封面
+ * @param overlay 叠在画面上面、控制层下面的内容，比如 [DanmakuLayer]
  * @param controls 控制层，默认是 [DefaultPlayerControls]，可以整体替换成自己的 UI
  */
 @Composable
@@ -40,6 +41,7 @@ fun DKVideoPlayer(
     onFullscreenChange: ((Boolean) -> Unit)? = null,
     gesturesEnabled: Boolean = isFullscreen,
     cover: (@Composable BoxScope.() -> Unit)? = null,
+    overlay: (@Composable BoxScope.() -> Unit)? = null,
     controls: @Composable BoxScope.() -> Unit = {
         DefaultPlayerControls(
             state = state,
@@ -54,6 +56,7 @@ fun DKVideoPlayer(
 ) {
     Box(modifier = modifier.background(Color.Black)) {
         VideoSurface(state = state, modifier = Modifier.fillMaxSize(), scale = scale, surfaceType = surfaceType)
+        overlay?.invoke(this)
         controls()
     }
 }

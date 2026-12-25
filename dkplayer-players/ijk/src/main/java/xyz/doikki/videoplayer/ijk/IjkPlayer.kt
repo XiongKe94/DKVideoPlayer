@@ -3,7 +3,6 @@ package xyz.doikki.videoplayer.ijk
 import android.content.ContentResolver
 import android.content.Context
 import android.content.res.AssetFileDescriptor
-import android.net.Uri
 import android.os.Bundle
 import android.view.Surface
 import android.view.SurfaceHolder
@@ -12,11 +11,15 @@ import tv.danmaku.ijk.media.player.IjkMediaPlayer
 import tv.danmaku.ijk.media.player.misc.ITrackInfo
 import xyz.doikki.videoplayer.player.AbstractPlayer
 import xyz.doikki.videoplayer.player.PlayerConfig
+import xyz.doikki.videoplayer.util.toTryUri
 
 /**
  * 基于 ijkplayer（tv.danmaku.ijk.media.player.IjkMediaPlayer）的播放器实现
  */
-open class IjkPlayer(context: Context) : AbstractPlayer(),
+open class IjkPlayer @JvmOverloads constructor(
+    context: Context,
+    private val cacheConfig: IjkCacheConfig? = null
+) : AbstractPlayer(),
     IMediaPlayer.OnErrorListener,
     IMediaPlayer.OnCompletionListener,
     IMediaPlayer.OnInfoListener,
@@ -27,6 +30,7 @@ open class IjkPlayer(context: Context) : AbstractPlayer(),
 
     protected lateinit var mMediaPlayer: IjkMediaPlayer
     private var mBufferedPercent = 0
+    private var mCacheDataSource: IjkCacheDataSource? = null
     private val mAppContext: Context = context.applicationContext ?: context
 
     override fun initPlayer() {
@@ -52,7 +56,11 @@ open class IjkPlayer(context: Context) : AbstractPlayer(),
 
     override fun setDataSource(path: String, headers: Map<String, String>?) {
         try {
-            val uri = Uri.parse(path)
+            val uri = path.toTryUri()
+            if (uri == null) {
+                mPlayerEventListener?.onError()
+                return
+            }
             if (ContentResolver.SCHEME_ANDROID_RESOURCE == uri.scheme) {
                 val provider = RawDataSourceProvider.create(mAppContext, uri)
                 if (provider == null) {
@@ -60,6 +68,10 @@ open class IjkPlayer(context: Context) : AbstractPlayer(),
                     return
                 }
                 mMediaPlayer.setDataSource(provider)
+            } else if (cacheConfig != null && IjkCacheDataSource.isCacheable(path)) {
+                val source = IjkCacheDataSource(cache = IjkVideoCache.get(cacheConfig), url = path, headers = headers)
+                mCacheDataSource = source
+                mMediaPlayer.setDataSource(source)
             } else {
                 var realHeaders = headers
                 // 处理 UA 问题：ijk 需要通过 option 设置 User-Agent，并从 header 中移除防止重复
@@ -117,6 +129,7 @@ open class IjkPlayer(context: Context) : AbstractPlayer(),
 
     override fun reset() {
         mMediaPlayer.reset()
+        mCacheDataSource = null
         mMediaPlayer.setOnVideoSizeChangedListener(this)
         setOptions()
     }
@@ -154,7 +167,8 @@ open class IjkPlayer(context: Context) : AbstractPlayer(),
 
     override fun getDuration(): Long = mMediaPlayer.getDuration()
 
-    override fun getBufferedPercentage(): Int = mBufferedPercent
+    // 走缓存数据源时 native 上报的缓冲进度不是下载进度，改用已缓存的比例
+    override fun getBufferedPercentage(): Int = mCacheDataSource?.cachedPercent ?: mBufferedPercent
 
     override fun setSurface(surface: Surface?) {
         mMediaPlayer.setSurface(surface)

@@ -61,7 +61,9 @@ import xyz.doikki.dkplayer.activity.MainActivity
 import xyz.doikki.dkplayer.util.DataUtil
 import xyz.doikki.videoplayer.compose.R as ComposeR
 import xyz.doikki.videoplayer.compose.SurfaceType
+import xyz.doikki.videoplayer.ijk.IjkCacheConfig
 import xyz.doikki.videoplayer.ijk.IjkPlayerFactory
+import xyz.doikki.videoplayer.ijk.IjkVideoCache
 import xyz.doikki.videoplayer.media3.CacheConfig
 import xyz.doikki.videoplayer.media3.CacheKeyResolver
 import xyz.doikki.videoplayer.media3.Media3ExoPlayerFactory
@@ -99,11 +101,11 @@ enum class Kernel(val label: String) {
 
     /**
      * Media3 开启自带的磁盘缓存（和 MyApplication 里的全局配置用同一个目录），
-     * 这样边播边缓存，短视频页的预缓存也才能生效。
+     * 这样边播边缓存，短视频页的预缓存也才能生效。ijk 用自己单独的缓存目录，两边不通用。
      */
     fun createFactory(context: Context): PlayerFactory<*> = when (this) {
         Media3 -> Media3ExoPlayerFactory.create().setCacheConfig(media3CacheConfig(context))
-        Ijk -> IjkPlayerFactory.create()
+        Ijk -> IjkPlayerFactory.create().setCacheConfig(ijkCacheConfig(context))
         System -> AndroidMediaPlayerFactory.create()
     }
 }
@@ -117,12 +119,16 @@ private fun media3CacheConfig(context: Context): CacheConfig = CacheConfig.build
     })
     .build()
 
-/** 清掉 Media3 的视频缓存（含预缓存）和 Compose demo 的图片缓存（Coil），返回释放的视频缓存字节数 */
+private fun ijkCacheConfig(context: Context): IjkCacheConfig =
+    IjkCacheConfig(cacheDir = File(context.applicationContext.cacheDir, "ijk-video-cache"))
+
+/** 清掉 Media3 和 ijk 的视频缓存（含预缓存）以及 Compose demo 的图片缓存（Coil），返回释放的视频缓存字节数 */
 private suspend fun clearDemoCaches(context: Context): Long {
     val appContext = context.applicationContext
     val freed = withContext(Dispatchers.IO) {
         SingletonImageLoader.get(appContext).diskCache?.clear()
-        Media3ExoSourceHelper.getInstance(appContext).clearCache(media3CacheConfig(appContext))
+        Media3ExoSourceHelper.getInstance(appContext).clearCache(media3CacheConfig(appContext)) +
+            IjkVideoCache.get(ijkCacheConfig(appContext)).clear()
     }
     SingletonImageLoader.get(appContext).memoryCache?.clear()
     return freed
